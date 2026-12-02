@@ -7,12 +7,6 @@
 .pill { display: inline-block; font: 600 28px/1 var(--f-body); padding: 12px 22px; border-radius: 999px; border: 2px solid currentColor }
 .pill.m1 { color: var(--m1-ink); background: var(--m1-soft) } .pill.m2 { color: var(--m2-ink); background: var(--m2-soft) } .pill.m3 { color: var(--m3-ink); background: var(--m3-soft) }
 
-/* ---------- film ---------- */
-#filmCtl { position: absolute; left: 120px; right: 120px; bottom: 22px; display: flex; align-items: center; gap: 20px; opacity: .85; transition: opacity .4s }
-.filmbtn { width: 54px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg-2); font-size: 20px; cursor: pointer }
-#filmScrub { flex: 1 }
-#filmTime { font-size: 20px; color: var(--fg-3); min-width: 130px; text-align: right }
-
 /* ---------- title ---------- */
 .slide > .title-in { flex-direction: row; align-items: center; gap: 30px; padding-top: 110px }
 .title-copy { width: 990px; flex: none; display: flex; flex-direction: column; gap: 34px }
@@ -40,6 +34,7 @@
 .op-row { display: grid; grid-template-columns: minmax(0, 1fr) 500px; gap: 28px; align-items: stretch }
 .op-fig { padding: 26px 28px 18px; gap: 6px }
 .op-side { display: flex; flex-direction: column; gap: 16px; min-width: 0 }
+.op-lead { font: 500 24px/1.2 var(--f-body); color: var(--fg-2); margin: 0 }
 .op-card { padding: 20px 26px; gap: 6px; flex: 1 }
 .op-card h3 { font-size: 25px }
 .op-card .op-big { font: 700 62px/1 var(--f-display); font-stretch: 114%; letter-spacing: -.015em; margin-top: auto; font-variant-numeric: tabular-nums }

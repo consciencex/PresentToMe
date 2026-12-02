@@ -72,7 +72,7 @@ Typical setup: the deck in full screen on the projector, the presenter window on
 
 Rehearse with the real deck, aloud, with a timer. Then fix what the rehearsal showed.
 
-- **Time each chapter.** Compare with the plan from the Story Brief. Cut slides, not sentences, when over.
+- **Time each chapter.** Compare with the acts table in the Story Bible. Cut slides, not sentences, when over.
 - **Listen for presses that wait.** If the presenter talks for a minute before pressing, the slide needs another press or the notes need trimming.
 - **Listen for presses that rush.** Three presses in five seconds are one press.
 - **Mark every stumble.** A stumble is a sentence to rewrite or a term to introduce a slide earlier.
@@ -87,14 +87,14 @@ Rehearse with the real deck, aloud, with a timer. Then fix what the rehearsal sh
 - The presenter window opens from the deck with P. Browsers may block a window that the page opens by itself.
 - Know two shortcuts: M opens the menu to jump to any slide, including the appendix. Home returns to the start.
 
-## A film opener
+## Films
 
-A 15 to 60 second film before the title sets the mood without the presenter saying a word. See pattern 1 in [slide-patterns.md](slide-patterns.md) and `Film` in `src/js/hooks-open.js`.
+A short film opens the talk and another sits between acts. [films-and-interludes.md](films-and-interludes.md) says what they are for and how to write one. For the presenter:
 
-- Three or four scenes, one short sentence each, large type, one moving picture per scene.
-- Show the outside world or the felt problem. No proposal, no product.
-- The last line is the title's headline, word for word.
-- With narration: write the script first, then record the voice. A generated voice sends the script to a voice service, so ask the user before using one. Then set each scene's times to the voice. Put an `<audio id="filmAudio">` in the slide. While it plays, its clock drives the film. Any change to the spoken words means a new recording, so settle the words early.
+- Say nothing over a film. Let it play, then say one sentence and press on.
+- The notes of a film slide hold its words, so they can be spoken if the sound fails.
+- Click the page once before the talk starts. Browsers play no sound until the first click or key.
+- With narration, settle the words early. Any change to the spoken words means a new recording.
 - Name a media file after its content (a short hash in the file name) when it may change. Browsers replay a cached old file under an unchanged name.
 
 ## Going further: a prompter that follows the voice

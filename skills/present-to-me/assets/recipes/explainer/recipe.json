@@ -6,6 +6,7 @@
       "title": "Open",
       "num": null,
       "slides": [
+        "film",
         "title"
       ]
     },
@@ -22,13 +23,21 @@
       "num": "02",
       "slides": [
         "day",
-        "numbers",
+        "numbers"
+      ]
+    },
+    {
+      "title": "Does it hold?",
+      "num": "03",
+      "slides": [
+        "ask",
+        "week",
         "limits"
       ]
     },
     {
       "title": "Your house",
-      "num": "03",
+      "num": "04",
       "slides": [
         "tryit",
         "close"

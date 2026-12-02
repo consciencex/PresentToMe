@@ -2,8 +2,8 @@
 // Needs Playwright once:  npm i -D playwright && npx playwright install chromium
 // Fails on: a script error, a missing file, text or boxes that leave the 1920 × 1080 stage, a box that cuts off its content,
 // a phone layout that scrolls sideways, placeholder text (TODO), a slide that still carries the title of the example the deck
-// was started from (--as-example skips that one), and a deck that misses the bar of the design kit
-// (the rules are in KIT_RULES below). A rule the deck has a reason to miss is switched off in deck.config.json:
+// was started from (--as-example skips that one), a Story Bible in DECK.md that is missing or not filled in, and a deck that
+// misses the bar of the design kit (the rules are in KIT_RULES below). A rule the deck has a reason to miss is switched off in deck.config.json:
 //   "kit": { "allow": { "figure": "the subject is a policy, nothing physical" } }
 // With --shots it saves one PNG per slide at its last press into shots/. Look at them: a passing check does not mean a good slide.
 import fs from "node:fs";
@@ -17,7 +17,8 @@ const args = process.argv.slice(2);
 const SHOTS = args.includes("--shots");
 const only = args.includes("--only") ? args[args.indexOf("--only") + 1].split(",").map(Number) : null;
 // new-deck.mjs records the titles of the example slides a deck starts with
-const started = !args.includes("--as-example") && fs.existsSync(path.join(ROOT, ".recipe.json")) ? JSON.parse(fs.readFileSync(path.join(ROOT, ".recipe.json"), "utf8")).titles || {} : {};
+const example = !args.includes("--as-example") && fs.existsSync(path.join(ROOT, ".recipe.json")) ? JSON.parse(fs.readFileSync(path.join(ROOT, ".recipe.json"), "utf8")) : {};
+const started = example.titles || {};
 const DIST = outDir(ROOT);
 if (!build({ quiet: true, out: DIST }).ok) { console.error("the build has errors; fix them first"); process.exit(1); }
 
@@ -70,8 +71,9 @@ const kitOf = () => page.evaluate(() => {
   const share = (e) => { const r = e.getBoundingClientRect(); return (r.width / k) * (r.height / k) / STAGE; };
   const total = (els) => els.filter(seen).reduce((t, e) => t + share(e), 0);
   const shapes = "path, rect, circle, ellipse, line, polygon, polyline, text";
-  const drawings = [...s.querySelectorAll("svg")].filter((v) => !v.closest(".brand, .iso") && v.querySelectorAll(shapes).length > 3);
-  const figures = [...s.querySelectorAll(".iso")];
+  // a chart drawn inside a film is part of the film's one drawing, and a figure that passes through a film is not a figure the deck explains
+  const drawings = [...s.querySelectorAll("svg")].filter((v) => !v.closest(".brand, .iso") && !v.parentElement.closest("svg") && v.querySelectorAll(shapes).length > 3);
+  const figures = [...s.querySelectorAll(".iso")].filter((e) => !e.closest(".kit-film"));
   // a colour counts as dark when it is opaque and its luminance is under 0.4
   const dark = (e) => {
     const c = getComputedStyle(e).backgroundColor, v = (c.match(/[\d.]+/g) || []).map(Number);
@@ -80,9 +82,9 @@ const kitOf = () => page.evaluate(() => {
   };
   const hook = typeof H === "object" && H[s.id];
   return {
-    id: s.id, body: !s.dataset.appendix, plain: s.hasAttribute("data-plain"),
+    id: s.id, body: !s.dataset.appendix, plain: s.hasAttribute("data-plain"), film: s.hasAttribute("data-film"),
     drawn: total(drawings), figure: total(figures), figures: figures.length, reach: Math.max(0, ...figures.filter(seen).map((e) => e.getBoundingClientRect().height / k / 1080)), photo: total([...s.querySelectorAll("img, video, canvas")].filter((e) => !e.closest(".brand") && share(e) > 0.03)),
-    live: s.querySelectorAll("input[type=range], select, .seg button, [data-live]").length, raised: s.querySelectorAll(".raised").length,
+    live: [...s.querySelectorAll("input[type=range], select, .seg button, [data-live]")].filter((e) => !e.closest(".kit-film")).length, raised: s.querySelectorAll(".raised").length,
     hook: !!(hook && (hook.step || hook.enter)) || !!s.querySelector("[data-kit]"),
     dark: [s, ...s.querySelectorAll(":scope > *, :scope > .in > *")].some((e) => seen(e) && (e === s || share(e) > 0.35) && dark(e)),
     todo: /\bTODO\b/.test(s.textContent) || !!s.querySelector("[data-todo]"),
@@ -108,7 +110,7 @@ for (let i = 0; i < n; i++) {
   if (steps) { await page.evaluate(() => { Deck.go(Deck.i, 0); Deck.go(Deck.i, Deck.maxStep(Deck.slides[Deck.i])); }); await page.waitForTimeout(150); }
   if (SHOTS) await page.locator("#stage").screenshot({ path: path.join(ROOT, "shots", `${String(i + 1).padStart(2, "0")}-${id}.png`) });
   const pct = (v) => Math.round(v * 100) + "%";
-  const has = [used.figure > 0 && `3D figure ${pct(used.figure)}`, used.drawn >= 0.01 && `drawing ${pct(used.drawn)}`, used.photo > 0 && `photo ${pct(used.photo)}`, used.live && "live", used.hook && "hook", used.flights && `${used.flights} morph${used.flights > 1 ? "s" : ""} in`, used.plain && "plain"].filter(Boolean).join(" · ");
+  const has = [used.figure > 0 && `3D figure ${pct(used.figure)}`, used.drawn >= 0.01 && `drawing ${pct(used.drawn)}`, used.photo > 0 && `photo ${pct(used.photo)}`, used.film && "film", used.live && "live", used.hook && "hook", used.flights && `${used.flights} morph${used.flights > 1 ? "s" : ""} in`, used.plain && "plain"].filter(Boolean).join(" · ");
   report.push(`${String(i + 1).padStart(2)}  ${id.padEnd(14)} ${String(steps).padStart(2)} presses  ${errors.length > before ? "✗ " + errors.slice(before).join(" | ") : "ok"}${has ? "   " + has : used.body ? "   text only" : ""}`);
 }
 await page.setViewportSize({ width: 400, height: 860 });
@@ -130,12 +132,13 @@ const KIT_RULES = (body, all) => {
   const joints = all.reduce((t, k) => t + k.flights, 0);
   const count = (f) => all.reduce((t, k) => t + f(k), 0), wantJoints = body.length >= 6 ? 2 : 1;
   return {
-    line: `pictures on ${shown.length - flat.length} of ${shown.length} slides · 3D figures ${count((k) => k.figures)} · live controls ${count((k) => k.live)} · morphs ${joints} · raised cards ${count((k) => k.raised)}`,
+    line: `pictures on ${shown.length - flat.length} of ${shown.length} slides · 3D figures ${count((k) => k.figures)} · live controls ${count((k) => k.live)} · morphs ${joints} · films ${count((k) => +k.film)} · raised cards ${count((k) => k.raised)}`,
     rules: [
       ["pictures", flat.length && `no picture on: ${ids(flat)}. A slide of text and boxes is a page of a document. Draw the point with a kit component (Kit.bars, Kit.versus, Kit.timeline, Kit.figure), or cut the slide`],
       ["pictures", plain.length > Math.max(1, Math.floor(body.length / 4)) && `${plain.length} of ${body.length} slides are marked data-plain (${ids(plain)}). One slide in four is the most a deck carries`],
       ["photos", photos.length > 2 && `a photograph is the only picture on ${photos.length} slides (${ids(photos)}). A photo is evidence, on two slides at most. Draw the subject`],
       ["figure", !count((k) => k.figures) && "no 3D figure. Draw the subject, or the thing the story is about, with a preset: see anatomy/scenes/presets.mjs and Kit.figure"],
+      ["film", body.length >= 8 && !count((k) => +k.film) && "no film. A talk this long opens with a short film, or has one between its acts, so the content is never one dense block: node tools/new-slide.mjs <id> film"],
       ["live", !count((k) => k.live) && "nothing the room can change. Give the deck one slide with a slider or a choice, after the claim it tests"],
       ["morph", joints < wantJoints && `${joints} of ${wantJoints} morphs. Carry the key object or number from a slide into the next with the same data-morph name on both. It must be on screen when the first slide is left and present when the next one appears`],
       ["motion", still.length && `presses that only fade text in: ${ids(still)}. Give each a hook (pressHook or a kit component), so every press moves the drawing`],
@@ -157,6 +160,23 @@ if (!only) {
     else if (body.length >= 4) errors.push(`kit · ${miss}  [to allow: "kit": { "allow": { "${key}": "the reason" } } in deck.config.json]`);
     else console.log(`  · ${miss}`);
   }
+}
+// The Story Bible in DECK.md: the grill writes it before any slide is built. A deck without it is slides about a topic.
+const BIBLE = ["The room", "The point", "The glass", "Acts", "The running analogy", "Proof", "The honest list", "The thread"];
+const bible = [];
+if (!only) {
+  const file = path.join(ROOT, "DECK.md"), text = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+  if (text === null) bible.push("DECK.md is missing. The Story Bible is written in the grill, before the slides");
+  else {
+    const lacking = BIBLE.filter((h) => !new RegExp(`^#{2,4} ${h}\\s*$`, "m").test(text));
+    if (lacking.length) bible.push(`DECK.md has no section for: ${lacking.join(", ")}. The headings are in the skill's assets/DECK.template.md`);
+    const todo = text.split("\n").filter((l) => /\bTODO\b/.test(l));
+    if (todo.length) bible.push(`${todo.length} line(s) of DECK.md still say TODO (the first: "${todo[0].trim().slice(0, 70)}"). Fill them from the grill, or write ASSUMED: and your best answer`);
+    if (example.sentence && text.includes(example.sentence)) bible.push(`DECK.md still holds the example's story ("${example.sentence}"). Write this talk's Story Bible`);
+    const assumed = (text.match(/(?<!`)\bASSUMED\b/g) || []).length;       // the word in backticks is the template explaining itself
+    console.log(`\nstory ${bible.length ? "the Story Bible is not ready" : "the Story Bible is filled in"}${assumed ? ` · ${assumed} line(s) are ASSUMED: tell the user the deck is a draft until they confirm them` : ""}`);
+  }
+  for (const b of bible) { console.log("✗ story · " + b); errors.push("story · " + b); }
 }
 const bad = errors.length > 0 || sideways;
 const kitErrors = errors.filter((e) => e.startsWith("kit · "));

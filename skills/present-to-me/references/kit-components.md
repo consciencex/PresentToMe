@@ -176,6 +176,71 @@ Kit.number(div, { value: 72, unit: '%', line: 'of the roof is usable', tone: 'm1
 - `format` and `prefix` work as above. `px` sets the font size (92 by default, from `.big`).
 - The element gets class `kit-num`. Styles are in `styles/kit.css`.
 
+## film
+
+A short film that plays by itself. Its scenes play in order, each with one line of large words and one moving picture at most. It lives in `src/js/kit-film.js`, listed as `kit-film` after `kit-figure` in `scripts`. Its slide is `<section class="slide bare" data-film data-steps="0">`.
+
+```js
+H.intro = Kit.film({ scenes: [
+  { words: 'Power costs <em>more</em> every year.', tone: 'm2', chart: 'lines',
+    data: { x: [2021, 2022, 2023, 2024], series: [{ id: 'grid', label: 'Grid', tone: 'm2', values: [100, 108, 121, 133] }] } },
+  { words: 'Every part is a <em>decision</em>.', figure: 'device', parts: ['lid: The screen', 'board: The chip', 'battery: The battery'] },
+  { words: 'And there is a lot to <em>learn</em>.', flash: 'cores | memory | storage | ports | warranty', faster: true, seconds: 6 },
+  { words: 'Three tests <em>decide</em>.', sub: 'price · weight · battery', seconds: 3 },
+] });
+```
+
+The same film in markup, with no JavaScript. `node tools/new-slide.mjs <id> film` starts one.
+
+```html
+<section class="slide bare" id="intro" data-title="Cold open (film)" data-steps="0" data-film>
+  <div data-kit="film" aria-label="The price rising, the parts of the device, the terms to learn, then the three tests">
+    <template data-tone="m2" data-chart="lines" data-kit-data='{"x":[2021,2022,2023,2024],"series":[{"id":"grid","label":"Grid","tone":"m2","values":[100,108,121,133]}]}'>Power costs <em>more</em> every year.</template>
+    <template data-figure="device" data-parts="lid: The screen | board: The chip | battery: The battery">Every part is a <em>decision</em>.</template>
+    <template data-flash="cores | memory | storage | ports | warranty" data-faster data-seconds="6">And there is a lot to <em>learn</em>.</template>
+    <template data-sub="price · weight · battery" data-seconds="3">Three tests <em>decide</em>.</template>
+  </div>
+  <aside class="notes"><h4>Film</h4><p>Say nothing. Let it play.</p></aside>
+</section>
+```
+
+- `Kit.film({ scenes, audio, fade, label })` returns the hook of the slide. It adds one `<svg>` that fills the stage, and a player with play and pause, restart, a scrubber and a clock.
+- The film starts from 0 every time its slide is entered, and stops when it is left. A deck may hold several.
+- The film is a pure function of time. The same second always gives the same frame, so pause, scrub and stepping back agree.
+- Scenes do not overlap. One fades out over `fade` seconds (0.5), then the next fades in.
+- In markup, each `<template>` is a scene. Its content is `words`, `data-kit-data` is `data`, and every other field is a `data-` attribute of the same name. A list is an array, or one string with `|` between the items.
+
+| Scene field | Meaning |
+|---|---|
+| `words` | The line, three to nine words, as HTML. `<em>` colours one word. `<br>` starts a line that arrives 0.6 s later. A line wider than the stage shrinks to fit |
+| `sub` | A small mono line under the words |
+| `tone` | The colour of the `<em>` word, of lit pieces and of leaders. `'m1'` (default), `'m2'` or `'m3'` |
+| `seconds` | How long the scene holds. 4 by default. `fade` sets this scene's own fade |
+
+One visual per scene. With none, the words stand alone, centred, at 124px. Above a visual they are 74px.
+
+| Visual | Fields | What plays |
+|---|---|---|
+| Chart | `chart: 'bars'`, `data` | Any chart of this page, by name, with its usual options. It draws in over the first two thirds of the scene. Without a `size` it is enlarged at least 1.5 times to fill the room under the words |
+| Figure | `figure: 'name'`, `lit`, `apart` | The anatomy scene settles together, or comes apart with `apart: true`. Then the pieces in `lit` light up |
+| Parts | `figure`, `parts: ['piece: Label']`, `each` | The pieces float out one at a time, `each` seconds apart (1.2), each with its label on a dotted leader. A piece that lies under others takes them along. The scene lasts as long as its parts need, unless `seconds` is set |
+| Flash | `flash: [terms]`, `faster` | Terms pass one after another. With `faster: true` they speed up until they blur, and a short list goes round again |
+| Draw | `draw(g, t)` | Your own drawing, in JavaScript only. It draws second `t` of the scene on the 1920 × 1080 stage, every frame, on a group it finds empty. A heavy drawing builds once and returns a function of `t`. `H.film` in `src/js/hooks-open.js` is an example |
+
+Sound is optional. Put the file in `public/media/` and set `audio: 'media/intro.mp3'` (`data-audio` on the film element), or put an `<audio>` element in the slide. While the sound plays, its clock drives the film, so picture and voice cannot drift, and the player gains a sound button. A browser refuses sound until the first click or key. Until then the film runs silent on its own clock.
+
+`Kit.film.auto(el)` returns the film of an element as `{ el, seconds, play, pause, seek(t) }`, for a frame export or a test.
+
+Mistakes to avoid with a film:
+
+- `data-kit` on a scene `<template>`. Only the film element carries `data-kit="film"`. A scene names its chart with `data-chart`.
+- `kit-film` missing from `scripts` in `deck.config.json`. The console then says that `data-kit="film"` is not a Kit component.
+- A section without `data-film`, or with presses. The check counts the film by that attribute, and a film has `data-steps="0"`.
+- Two visuals in one scene. Only one plays. Make two scenes.
+- A piece name the figure does not have. The console lists the names it has. A figure that is not built yet shows the file to write in place of the picture.
+- A `draw` that keeps its own clock or counter. Read only `t`, or scrubbing and stepping back show the wrong frame.
+- A film that needs its sound to make sense. No sound file ships with a deck, and a browser may start silent.
+
 ## Mistakes to avoid
 
 - A `size` far from the box it fills. Text is sized in viewBox units, so a 960-wide viewBox in a 480px card prints 9px labels.

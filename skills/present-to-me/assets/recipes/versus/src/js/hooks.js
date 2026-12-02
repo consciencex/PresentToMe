@@ -1,8 +1,8 @@
 /* ===== Versus: two things, A or B =====
    To retell this deck for another pair, change three places and leave the code under the data block alone.
-     1. The data block below. The two things, what they share, the rows that separate them, the parts of the opened
-        figure, the words of the verdict. Any list may be longer or shorter. A slide whose presses follow a list
-        (difference, why) needs the same number in its data-steps, and the console says so when they differ.
+     1. The data block below. The two things, the scenes of the opening film, what they share, our own test, the rows
+        that separate them, the parts of the opened figure, the words of the verdict. Any list may be longer or shorter. A slide whose presses follow a list
+        (tried, difference, why) needs the same number in its data-steps, and the console says so when they differ.
      2. INPUT and runModel in src/js/model.js. The measures of each thing, and the case the room can change.
      3. The words and the notes in slides/*.html.
    The two figures are anatomy/scenes/light.mjs and studio.mjs, one call to the laptop preset each. For another kind of
@@ -12,8 +12,34 @@
     a: { name: 'Light 13', tone: 'm1', scene: 'light', size: .86 },      // size is how large it is drawn beside the other
     b: { name: 'Studio 15', tone: 'm2', scene: 'studio', size: 1 },
   };
+  // the opening film, played by Kit.film. One line of large words a scene, and one picture at most. It asks the wide question,
+  // shows no number, and ends on the headline of the title slide, word for word
+  const FILM = [
+    { words: 'Every new laptop asks the same question.', seconds: 4.5 },
+    { words: 'Light enough to <em>carry anywhere</em>?', tone: 'm1', figure: 'light', lit: 'lid|keys|board|battery|base', seconds: 5 },
+    { words: 'Or strong enough for <em>heavy work</em>?', tone: 'm2', figure: 'studio', lit: 'lid|keys|fan|board|battery|base', seconds: 5 },
+    { words: 'It is an old choice. A bicycle or a van.', picture: 'ride', seconds: 6.5 },
+    { words: 'Neither one is the better way to travel.', seconds: 4.5 },
+    { words: 'Light 13 or Studio 15?<br>Your week decides.', seconds: 6 },
+  ];
+  // the running analogy as a picture. One line drawing for each thing, on the film's 1920 × 1080 stage, in the thing's colour.
+  // paths are SVG path data, at is the middle of the caption, ground is the line both stand on
+  const PICTURES = {
+    ride: {
+      ground: 'M300 866H1640',
+      a: { caption: 'goes anywhere, carries little', at: [600, 940], paths: [
+        'M343 750a112 112 0 1 0 224 0a112 112 0 1 0-224 0', 'M633 750a112 112 0 1 0 224 0a112 112 0 1 0-224 0',
+        'M455 750H590L545 600', 'M455 750L551 620L704 612', 'M590 750L712 645L745 750', 'M712 645L694 566', 'M664 562Q694 556 724 572', 'M512 598L578 602'] },
+      b: { caption: 'carries anything, mostly stays parked', at: [1335, 940], paths: [
+        'M1124 800H1086Q1070 800 1070 784V560Q1070 540 1090 540H1430L1520 640L1584 656Q1600 660 1600 678V800H1546', 'M1256 800H1414',
+        'M1132 804a58 58 0 1 0 116 0a58 58 0 1 0-116 0', 'M1422 804a58 58 0 1 0 116 0a58 58 0 1 0-116 0', 'M1400 548V792', 'M1442 572L1488 640H1442Z'] },
+    },
+  };
   // what both share, as [name, the value they share]
   const SAME = [['Memory', '16 GB'], ['Storage', '512 GB'], ['Display', '500 nits'], ['Ports', '3 fast ports'], ['Camera', '1080p'], ['Warranty', '2 years']];
+  // our own test of the one measure no sheet prints. The times are in the model (runs), one bar for each run.
+  // miss names the run that went badly, by thing and by its place in the order. It is drawn in red and it stays in
+  const TRIAL = { unit: 'min', run: n => 'run ' + n, middle: 'middle run', miss: { thing: 'b', run: 4 } };
   // what separates them, in the order of the argument. key is a measure both things have in the model
   const ROWS = [
     { label: 'Weight', key: 'kg', unit: 'kg', better: 'low' },
@@ -25,11 +51,11 @@
   // the thing opened on the "why" slide and its parts, one per press. piece is a name the preset gives
   const OPENED = 'b';
   const PARTS = [
-    { piece: 'board', tag: '1 · Chip', h: 'A chip that draws more', fig: M => [M.b.loadW, 'W'],
+    { piece: 'board', tag: '1 · Chip · the engine', h: 'A chip that draws more', fig: M => [M.b.loadW, 'W'],
       line: M => `The Light 13 runs its chip at ${M.a.loadW} W. More power finishes a heavy job sooner.` },
-    { piece: 'fan', tag: '2 · Fan', h: 'A fan to hold the speed', fig: M => [M.b.jobMin, 'min a job'],
+    { piece: 'fan', tag: '2 · Fan · the radiator', h: 'A fan to hold the speed', fig: M => [M.b.jobMin, 'min a job'],
       line: M => `It carries the heat out, so the chip never slows. The Light 13 has no fan and needs ${M.a.jobMin} min.` },
-    { piece: 'battery', tag: '3 · Battery', h: 'A larger battery', fig: M => [M.b.wh, 'Wh'],
+    { piece: 'battery', tag: '3 · Battery · the fuel tank', h: 'A larger battery', fig: M => [M.b.wh, 'Wh'],
       line: M => `The Light 13 holds ${M.a.wh} Wh. The larger chip and screen still drain this one ${M.batteryMore} hours sooner.` },
   ];
   // what the chart and the chooser say. why is the model's outcome, and each pick names what it gives up
@@ -94,6 +120,22 @@
   // 'lit' paints a figure in its own colour, 'same' in grey, 'off' steps it back to faint lines, '' is plain line art
   function look(f, state) { f.box.dataset.look = state; f.solids.forEach(e => e.toggleAttribute('data-lit', state === 'lit' || state === 'same')); }
 
+  /* ---------- film: Kit.film plays the scenes. A scene that names a picture gets its line drawings ---------- */
+  (function () {
+    // each drawing strokes itself in, one thing after the other, and its caption follows
+    const sketch = pic => g => {
+      const line = (d, colour, w) => svgEl('path', { d, pathLength: 1, 'stroke-dasharray': 1, style: `fill:none;stroke:${colour};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round` }, g);
+      const ground = pic.ground && line(pic.ground, 'var(--line)', 3);
+      const sets = IDS.filter(id => pic[id]).map((id, i) => {
+        const p = pic[id], tone = THINGS[id].tone, from = .5 + i * 1.4, lines = p.paths.map(d => line(d, `var(--${tone})`, 9));
+        const cap = txt(g, p.at[0], p.at[1], p.caption, { 'text-anchor': 'middle', style: F(500, 40, `var(--${tone}-ink)`) });
+        return t => { const u = ease(seg(t, from, from + 1.5)); lines.forEach(l => l.setAttribute('stroke-dashoffset', 1 - u)); cap.setAttribute('opacity', seg(t, from + 1.2, from + 1.8)); };
+      });
+      return t => { if (ground) ground.setAttribute('stroke-dashoffset', 1 - ease(seg(t, 0, .8))); sets.forEach(set => set(t)); };
+    };
+    H.film = Kit.film({ scenes: FILM.map(sc => sc.picture ? { ...sc, draw: sketch(PICTURES[sc.picture]) } : sc) });
+  })();
+
   /* ---------- title: both figures assemble, then each takes its colour ---------- */
   (function () {
     let figs;
@@ -150,6 +192,29 @@
         if (k === 0) { ties.set(0); m.tw(ties.dur, ties.set, .5); }
         if (k === 1) { each(figs, f => look(f, 'same')); m.tw(.6, ties.aside); }
       }
+    });
+  })();
+
+  /* ---------- tried: our own runs as bars, one thing per press, and the run that went badly in red ---------- */
+  (function () {
+    let figs, charts;
+    H.tried = pressHook({
+      build(s) {
+        presses(s, IDS.length + 1);
+        figs = figures(s);
+        const M = MODEL, top = Math.max(...IDS.flatMap(id => M[id].runs)) * 1.1;      // both charts share one scale
+        charts = IDS.map(id => {
+          const svg = $(`[data-runs="${id}"]`, s), t = THINGS[id], bad = TRIAL.miss.thing === id ? TRIAL.miss.run : 0;
+          return Kit.bars(svg, {
+            size: sizeOf(svg), dir: 'v', max: top, ref: { value: M[id].jobMin, label: TRIAL.middle },
+            items: M[id].runs.map((v, i) => ({ label: TRIAL.run(i + 1), value: v, tone: i + 1 === bad ? 'risk' : t.tone })),
+            label: `${M[id].runs.length} runs of the same job on ${t.name}, in ${TRIAL.unit}. The middle run is ${M[id].jobMin}` + (bad ? `. Run ${bad} went badly and is drawn in red` : ''),
+          });
+        });
+      },
+      // a figure is line art until its own runs are on screen
+      settle(k) { IDS.forEach((id, i) => { charts[i].set(k > i ? 1 : 0); look(figs[id], k > i ? 'lit' : ''); }); },
+      play(k, m) { const c = charts[k - 1]; if (c) { look(figs[IDS[k - 1]], 'lit'); m.tw(c.dur, c.set); } }
     });
   })();
 

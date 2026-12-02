@@ -1,5 +1,5 @@
 /* ===== Versus: two things side by side on every slide. =====
-   One block per slide, prefixed with a short code (.sm- same, .wy- why, .yr- years, .ch- choose, .vd- verdict).
+   One block per slide, prefixed with a short code (.sm- same, .tr- tried, .wy- why, .yr- years, .ch- choose, .vd- verdict).
    .vs- is shared by all of them. Sizes are px on the 1920 × 1080 stage. Colours are tokens from style.css. */
 
 /* the strip across the top of every slide carries both things, half each */
@@ -29,6 +29,10 @@
 .vs-copy { width: 620px; display: flex; flex-direction: column; gap: 30px; margin-top: 14px }
 .vs-copy .title-rows { margin: 0 }
 .vs-copy .title-line { max-width: 560px }
+/* each row names its thing in the words of the analogy, with one small line under the name */
+.vs-copy .title-rows li { flex-wrap: wrap; row-gap: 6px }
+.vs-copy .title-rows li > span { min-width: 200px }
+.vs-copy .title-rows small { flex-basis: 100%; font: 400 24px/1.3 var(--f-body); color: var(--fg-3) }
 .vs-pair { position: absolute; right: 120px; bottom: 84px; display: flex; align-items: flex-end; gap: 50px; --w: 540px }
 
 /* ---------- same: a figure at each end, one line between them for each thing they share ---------- */
@@ -38,6 +42,29 @@
 .sm-take { display: flex; align-items: center; gap: 14px; font-size: 26px; color: var(--fg-2); border-top: 1px solid var(--line-2); padding-top: 22px }
 .sm-take b { color: var(--fg); font-weight: 600 }
 .sm-left { display: flex; gap: 10px; margin-left: 6px }
+
+/* ---------- tried: the test on the left, then one card for each thing with its figure, its middle run and its runs ---------- */
+.tr-row { display: grid; grid-template-columns: 430px repeat(2, minmax(0, 1fr)); gap: 24px; align-items: stretch }
+.tr-test { padding: 28px 30px 16px; gap: 14px }
+.tr-test h3 { font-size: 36px; line-height: 1.15; margin-bottom: 8px }
+.tr-nb { white-space: nowrap }
+.tr-facts { list-style: none; margin: 0; padding: 0 }
+.tr-facts li { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: baseline; padding: 18px 0; border-top: 1px solid var(--line-2); font-size: 25px; line-height: 1.3; color: var(--fg) }
+.tr-facts span { font: 500 17px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--fg-3) }
+/* the yardstick as a drawing: the runs in order of time, and a ring on the middle one */
+.tr-yard { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line-2) }
+.tr-rule { display: block; width: 100%; height: auto }
+.tr-run { padding: 22px 26px 18px; gap: 6px; min-height: 0 }
+.tr-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; min-height: 150px; --w: 180px }
+.tr-mid { display: flex; flex-direction: column; align-items: flex-end; gap: 10px }
+.tr-mid .vs-big small { font-size: .4em; font-stretch: 100%; font-weight: 600; letter-spacing: 0; color: var(--fg-3) }
+.tr-take { font-size: 25px; line-height: 1.35; color: var(--fg-2); border-top: 1px solid var(--line-2); padding-top: 20px }
+.tr-take b { color: var(--fg); font-weight: 600 }
+.tr-take b.risk { color: var(--risk) }
+
+/* ---------- worth: one question on an empty slide, held for a breath ---------- */
+.slide > .vs-ask { justify-content: center; gap: 34px }
+.vs-ask .eyebrow { text-transform: none; letter-spacing: .02em }
 
 /* ---------- difference: the title and the two figures at the head, the rows in one card ---------- */
 .vs-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px }

@@ -1,12 +1,15 @@
 /* ===== An explainer deck: one thing, from the outside, to the inside, to a day in use =====
    EXAMPLE CONTENT. To retell this deck for another subject, change three places and leave the drawing code alone:
      1. The data block below. Every list may grow or shrink. Give its slide one press per row (data-steps) and one note per press.
+        It also holds the test the team ran itself (TRIAL), one row per run, and the opening film (FILM), one row per scene.
      2. INPUT, DAY and runModel in model.js: the numbers, and how one follows from another.
      3. The words in slides/*.html.
    The two figures are anatomy/scenes/battery.mjs (the subject) and house.mjs (the place it goes). Call another preset there
    (laptop, phone, tower, rack, box, column), run the scene file, and keep the piece names in step with PARTS and PLACE. */
 (function () {
   /* ---------- the data: everything in this block is about a home battery ---------- */
+  // The running analogy of this example is a water tank on the roof. Its words (tank, valve, pipe, rain, tap) are in the card lines below
+  // and in the slides. Replace them with the words of your own analogy, from the mapping table in DECK.md, and keep them the same everywhere.
   const THING = SCN.battery;
   const GLOW = ['cells'];        // the pieces that light on the title once the figure has come together
 
@@ -14,8 +17,8 @@
   const WHOLE = { tag: 'The battery', h: 'One cabinet, four layers', line: 'No bigger than a suitcase. It comes apart from the floor up.', fig: () => ['60', 'cm tall'] };   // example data
   const PARTS = [
     { piece: 'base', tag: '1 · Base', h: 'Carries the weight', line: 'A steel foot, bolted to the floor. The cabinet is as heavy as a full fridge.', fig: () => ['120', 'kg'] },   // example data
-    { piece: 'cells', tag: '2 · Cells', h: 'Store the energy', line: 'Everything the cabinet holds is in this block. Nothing else stores anything.', fig: () => [n1(INPUT.capacity), 'kWh'] },
-    { piece: 'board', tag: '3 · Control board', h: 'Decides when', line: 'Charges when the roof has power to spare. Gives it back when the house asks.', fig: () => [n1(INPUT.power), 'kW at once'] },
+    { piece: 'cells', tag: '2 · Cells', h: 'Store the energy', line: 'This block is the tank. Its size is counted in kilowatt-hours.', fig: () => [n1(INPUT.capacity), 'kWh'] },
+    { piece: 'board', tag: '3 · Control board', h: 'Decides when', line: 'The valve on the tank. It sets when to fill, when to pour and how much flows at once.', fig: () => [n1(INPUT.power), 'kW at once'] },
     { piece: 'cover', tag: '4 · Cover', h: 'Keeps it sealed', line: 'Steel, with no fan and nothing that moves. It can stand outside.', fig: () => ['0', 'moving parts'] },
   ];
 
@@ -25,8 +28,8 @@
     scene: SCN.house, on: 'base', size: 0.15, nudge: [0.045, -0.012],
     whole: { tag: 'The battery', h: 'Stands by the wall', line: 'On the ground, where the power comes into the house.', fig: () => ['0.2', 'm² of floor'] },   // example data
     parts: [
-      { piece: 'roof', tag: '1 · Roof', h: 'Makes power by day', line: 'Panels turn daylight into power. Most of it comes around noon.', fig: () => [n1(MODEL.sunPeak), 'kW at noon'], lift: 0.45 },
-      { piece: 'living', tag: '2 · Rooms', h: 'Use most after dark', line: 'Cooking, lights and screens come on when the sun has gone.', fig: () => [n1(INPUT.evening), 'kWh an evening'], tone: 'm3', lift: 0 },
+      { piece: 'roof', tag: '1 · Roof', h: 'Makes power by day', line: 'Panels turn daylight into power. This is the rain, and most of it falls around noon.', fig: () => [n1(MODEL.sunPeak), 'kW at noon'], lift: 0.45 },
+      { piece: 'living', tag: '2 · Rooms', h: 'Use most after dark', line: 'Lights, cooking and screens come on after sunset. This is the tap.', fig: () => [n1(INPUT.evening), 'kWh an evening'], tone: 'm3', lift: 0 },
     ],
   };
 
@@ -65,9 +68,53 @@
       items: [{ label: 'Usual evening', value: +m.eveningPeak.toFixed(1), tone: 'm3' }, { label: 'Oven and car', value: +(m.eveningPeak + OVEN + CAR).toFixed(1), tone: 'risk' }] }) },
   ];
 
+  // week: the test the household ran itself. One run per row, as the share of that evening the battery carried, against a pass mark
+  // that was set before the week began. count is the line under the number of runs that passed. Example data
+  const TRIAL = {
+    pass: 0.95, format: 'pct', caption: 'Share of the evening the battery carried', passLabel: 'pass mark', count: 'evenings passed',
+    runs: [
+      { label: 'Mon', value: 1 }, { label: 'Tue', value: 1 }, { label: 'Wed', value: 0.98 }, { label: 'Thu', value: 0.37 },
+      { label: 'Fri', value: 1 }, { label: 'Sat', value: 0.96 }, { label: 'Sun', value: 1 },
+    ],
+  };
+
+  // film: the opening film, played before the title. One scene per row: words is the line, seconds how long it holds.
+  // day lists the layers of FILM_DAY that are on screen in that scene, and the last one named draws in. Every other field is
+  // Kit.film's own (chart, figure, flash, draw: see kit-components.md). No scene prints a figure, and the last line is the title's headline, word for word
+  const FILM_DAY = {
+    ticks: [[7, 'morning'], [12, 'noon'], [20.5, 'evening']],     // hour of the day, and the word under it
+    layers: {
+      use: { line: m => m.use, tone: 'm3' },                       // what the house uses
+      sun: { line: m => m.sun, tone: 'm1' },                       // what the roof makes
+      grid: { fill: [m => m.use, m => m.sun], tone: 'm2' },        // what the house uses and the roof does not make
+      spare: { fill: [m => m.sun, m => m.use], tone: 'm1' },       // what the roof makes and the house does not use
+    },
+  };
+  // the analogy as a picture, in the film's own 1920 × 1080 space: a house, a tank on its roof, and orange rain that fills it
+  const tankOnRoof = g => {
+    const pen = { fill: 'none', stroke: C['fg-3'], 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+    svgEl('path', { d: 'M660 930 H1260 M740 930 V710 H1180 V930 M700 710 H1220 M890 710 V664 M1030 710 V664 M900 930 V800 H1020 V930', ...pen }, g);
+    const rain = [0, 1, 2, 3, 4].map(i => svgEl('line', { x1: 892 + i * 34, x2: 892 + i * 34, y1: 318, y2: 408, stroke: C.m1, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-dasharray': '16 30' }, g));
+    const water = svgEl('rect', { x: 857, width: 206, rx: 16, fill: C.m1 }, g);
+    svgEl('rect', { x: 850, y: 420, width: 220, height: 244, rx: 22, ...pen }, g);
+    return t => {
+      const u = ease(clamp((t - .8) / 3.4, 0, 1)), h = 230 * u;
+      water.setAttribute('y', 657 - h); water.setAttribute('height', h);
+      rain.forEach((r, i) => { r.setAttribute('stroke-dashoffset', -(t * 70 + i * 17)); r.setAttribute('opacity', u < 1 ? 1 : 0); });
+    };
+  };
+  const FILM = [
+    { words: 'Every evening, the lights come on.', seconds: 5, day: ['use'] },
+    { words: 'By then, the sun has gone.', seconds: 5, day: ['use', 'sun'] },
+    { words: 'So we buy the evening from the <em>grid</em>.', tone: 'm2', seconds: 5, day: ['use', 'sun', 'grid'] },
+    { words: 'At noon, the roof had sun to <em>spare</em>.', seconds: 5, day: ['use', 'sun', 'grid', 'spare'] },
+    { words: 'A <em>tank</em> on the roof would keep it.', seconds: 6, draw: tankOnRoof },
+    { words: 'It saves <em>noon</em><br>for the evening.', seconds: 6 },
+  ];
+
   // tryit: the verdict under the sliders
   const VERDICT = m => m.emptyAt == null
-    ? { ok: true, chip: 'Lasts the evening', text: `At midnight ${n1(m.left)} kWh is still in the battery.` }
+    ? { ok: true, chip: 'Lasts the evening', text: `At midnight ${n1(m.left)} kWh is still in the tank.` }
     : { ok: false, chip: `Empty at ${clock(m.emptyAt)}`, text: 'From then until midnight the house runs on the grid.' };
 
   /* ---------- the drawing code: nothing below names the subject ---------- */
@@ -243,6 +290,51 @@
   };
   H.numbers = kitCards(NUMBERS);
   H.limits = kitCards(LIMITS);
+
+  /* film: a scene with a day shows one day of the model in layers, with no figure on it. A line is a curve of the day. A fill is the
+     area where its first curve is above its second. Every layer the scene names is on screen, and the last one draws in from the left */
+  function filmDay(g, names) {
+    const x0 = 300, x1 = 1620, base = 860, top = 430, from = 6, to = 24, M = MODEL, L = FILM_DAY.layers, per = M.use.length / 24;
+    const hours = [from, ...Array.from({ length: to - from }, (_, i) => from + i + .5), to], X = linear(from, to, x0, x1);
+    const mean = (v, h) => v.slice(h * per, (h + 1) * per).reduce((a, b) => a + b, 0) / per, at = v => hours.map(t => mean(v, Math.min(Math.floor(t), to - 1)));
+    const Y = linear(0, Math.max(...Object.values(L).flatMap(l => (l.line ? [l.line] : l.fill).flatMap(f => at(f(M))))), base, top);
+    const curve = ys => ys.map((y, i) => [X(hours[i]), Y(y)]);
+    const id = 'film' + ++uid, clip = svgEl('rect', { x: x0 - 4, y: 0, width: 0, height: 1080 }, svgEl('clipPath', { id }, svgEl('defs', {}, g)));
+    const fills = svgEl('g', {}, g), lines = svgEl('g', {}, g);
+    svgEl('line', { x1: x0, x2: x1, y1: base, y2: base, stroke: C.line, 'stroke-width': 2 }, g);
+    FILM_DAY.ticks.forEach(([h, s]) => txt(g, X(h), base + 48, s, { 'text-anchor': 'middle', style: mono(24, C['fg-3']) }));
+    names.forEach((name, i) => {
+      const l = L[name], draws = i === names.length - 1 ? { 'clip-path': `url(#${id})` } : {};
+      if (l.line) { svgEl('path', { d: smoothPath(curve(at(l.line(M)))), fill: 'none', stroke: C[l.tone], 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...draws }, lines); return; }
+      const [a, b] = l.fill.map(f => at(f(M)));
+      svgEl('path', { d: smoothPath(curve(a.map((v, j) => Math.max(v, b[j])))) + ' ' + smoothPath(curve(b).reverse()).replace('M', 'L') + ' Z', fill: C[l.tone], 'fill-opacity': .8, ...draws }, fills);
+    });
+    return t => clip.setAttribute('width', (x1 - x0 + 8) * ease(clamp((t - .5) / 2.6, 0, 1)));
+  }
+  H.film = Kit.film({ scenes: FILM.map(sc => sc.day ? { ...sc, draw: g => filmDay(g, sc.day) } : sc) });
+
+  /* week: a test the team ran, one bar per run against the pass mark. Entering draws the labels and the mark. Press 1 grows the runs
+     that passed and counts them. Press 2 grows the runs that did not, in red */
+  let trial = null;
+  H.week = pressHook({
+    build() {
+      const passed = TRIAL.runs.map(r => r.value >= TRIAL.pass), fmt = v => TRIAL.format === 'pct' ? Math.round(v * 100) + '%' : n1(v);
+      $('#wkPass').textContent = fmt(TRIAL.pass);
+      trial = {
+        passed,
+        bars: Kit.bars($('#wkBars'), { size: [760, 520], label: $('#wkBars').getAttribute('aria-label'), format: TRIAL.format, caption: TRIAL.caption,
+          ref: { value: TRIAL.pass, label: TRIAL.passLabel }, items: TRIAL.runs.map((r, i) => ({ label: r.label, value: r.value, tone: passed[i] ? 'm1' : 'risk' })) }),
+        count: Kit.number($('#wkCount'), { value: passed.filter(Boolean).length, unit: 'of ' + passed.length, line: TRIAL.count, tone: 'm1', label: $('#wkCount').getAttribute('aria-label') }),
+      };
+    },
+    settle(k) { trial.bars.set(1); trial.passed.forEach((ok, i) => trial.bars.part.bar(i, k >= (ok ? 1 : 2) ? 1 : 0)); trial.count.set(k >= 1 ? 1 : 0); },
+    play(k, m) {
+      const empty = () => trial.passed.forEach((_, i) => trial.bars.part.bar(i, 0));
+      if (k === 0) m.tw(1.1, t => { trial.bars.set(t); empty(); }, .2);
+      if (k === 1) m.tw(trial.count.dur, trial.count.set, .5);
+      if (k === 1 || k === 2) trial.passed.map((ok, i) => i).filter(i => trial.passed[i] === (k === 1)).forEach((i, j) => m.tw(.9, t => trial.bars.part.bar(i, t), .15 + j * .1));
+    }
+  });
 
   /* tryit: each slider writes INPUT and calls recompute(). The chart, the verdict and every bound number follow */
   const DEFAULTS = { ...INPUT };

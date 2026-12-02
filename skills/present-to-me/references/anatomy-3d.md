@@ -193,7 +193,7 @@ To fade the parts not being discussed, lighten their line variables. Do not lowe
 
 ### Patterns that use a figure
 
-- **A part per press.** Light one piece, lift it slightly, show its card, draw a leader. `Kit.figure` does all of it. Pattern 20, `H.anatomy` in the example.
+- **A part per press.** Light one piece, lift it slightly, show its card, draw a leader. `Kit.figure` does all of it. Pattern 24, `H.anatomy` in the example.
 - **A figure as a gauge.** Place the scene twice, the second copy lit and clipped from the bottom with `clip-path: inset(…)` to the share being shown.
 - **Assembly on entering.** Explode from 1 to 0 over 1.2 to 1.8 seconds.
 - **A hero.** The figure with the key part lit, on the title slide.
@@ -212,4 +212,4 @@ plates[2].dz = 18; iso.render();          // lift one plate
 iso.enableDrag(-0.9, 0.9);                // let the presenter turn it
 ```
 
-Each box has `x, y, z, w, d, h, color`, optional offsets `dx, dy, dz`, opacity `op`, a tooltip and a click handler. Call `render()` after any change. Use it for pattern 19, the layer stack.
+Each box has `x, y, z, w, d, h, color`, optional offsets `dx, dy, dz`, opacity `op`, a tooltip and a click handler. Call `render()` after any change. Use it for pattern 23, the layer stack.

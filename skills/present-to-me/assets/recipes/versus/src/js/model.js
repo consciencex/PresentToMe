@@ -3,9 +3,10 @@
    A slide never types a number the model also knows: it binds to it (data-bind="key") or reads MODEL in its hook,
    so one edit here, or one slider on the chooser, changes every slide that depends on it. */
 const INPUT = {
-  // the two things, measured the same way. Every slide and the data block in hooks.js call them a and b
-  a: { price: 1199, kg: 1.2, screen: 13.6, wh: 52, idleW: 3, loadW: 15, jobMin: 60 },   // Light 13
-  b: { price: 1999, kg: 2.0, screen: 15.6, wh: 99, idleW: 9, loadW: 45, jobMin: 36 },   // Studio 15
+  // the two things, measured the same way. Every slide and the data block in hooks.js call them a and b.
+  // runs is our own timing of one heavy job, in minutes, in the order the runs were made. The model reports the middle run as jobMin
+  a: { price: 1199, kg: 1.2, screen: 13.6, wh: 52, idleW: 3, loadW: 15, runs: [61, 59, 60, 62, 60] },   // Light 13
+  b: { price: 1999, kg: 2.0, screen: 15.6, wh: 99, idleW: 9, loadW: 45, runs: [36, 35, 37, 59, 36] },   // Studio 15
   // the buyer's own case. The chooser slide writes these four
   heavyHours: 2,     // heavy work a week, in hours as it runs on a
   awayDays: 2,       // days a week it works away from a desk. On battery b is held to a's power, so it saves no time there
@@ -18,7 +19,9 @@ const INPUT = {
 // left out of every line. What is counted is each price, and the extra hours a makes the buyer wait.
 // The hooks read a, b, x, cum, end, payback, gap, earned, over, why and pick. Keep those names when the sums change.
 function runModel(I) {
-  const spec = t => ({ ...t, batteryH: Math.round(t.wh / t.idleW) });           // hours of light work on one charge
+  const middle = runs => [...runs].sort((p, q) => p - q)[Math.floor(runs.length / 2)];   // one slow run does not move it
+  // jobMin: the middle run of our own timing. batteryH: hours of light work on one charge
+  const spec = t => ({ ...t, jobMin: middle(t.runs), batteryH: Math.round(t.wh / t.idleW) });
   const a = spec(I.a), b = spec(I.b), gap = b.price - a.price;
   const saveShare = 1 - b.jobMin / a.jobMin;                                    // the share of a heavy hour b gives back
   const savedYear = I.heavyHours * saveShare * (7 - I.awayDays) / 7 * 52;       // hours a year, on the days at a desk

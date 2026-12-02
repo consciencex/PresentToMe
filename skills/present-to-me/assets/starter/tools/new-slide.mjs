@@ -1,5 +1,5 @@
 // Add a slide from a template.  node tools/new-slide.mjs <id> [template] [chapter title]
-//   templates: cards (default), drawing, split, checklist   (files in src/templates/)
+//   templates: cards (default), drawing, split, versus, film, checklist   (files in src/templates/)
 // Creates slides/<id>.html and adds the id to the chapter in deck.config.json (the last chapter before the appendix by default).
 import fs from "node:fs";
 import path from "node:path";
@@ -16,4 +16,8 @@ const ch = chapter ? cfg.chapters.find((c) => c.title === chapter) : body[body.l
 if (!ch) { console.error(`no chapter titled "${chapter}"`); process.exit(1); }
 ch.slides.push(id);
 fs.writeFileSync(cfgFile, JSON.stringify(cfg, null, 2) + "\n");
-console.log(`created slides/${id}.html from "${tpl}" in chapter "${ch.title}". Draw it in src/js/ with a hook:  H["${id}"] = pressHook({ build, settle, play })  (references/motion-and-interaction.md).`);
+// a template whose drawing is written in the markup works as it is; the others need a hook
+const next = /data-kit=/.test(fs.readFileSync(to, "utf8"))
+  ? "It works as it stands: change its words and the data in the slide file."
+  : `Draw it in src/js/ with a hook:  H["${id}"] = pressHook({ build, settle, play })  (references/motion-and-interaction.md).`;
+console.log(`created slides/${id}.html from "${tpl}" in chapter "${ch.title}". ${next}`);

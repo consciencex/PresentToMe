@@ -16,7 +16,8 @@
     "styles/kit.css",
     "styles/slides.css",
     "styles/slides-charts.css",
-    "styles/slides-anatomy.css"
+    "styles/slides-anatomy.css",
+    "styles/slides-story.css"
   ],
   "scripts": [
     "engine",
@@ -26,9 +27,11 @@
     "sources",
     "kit",
     "kit-figure",
+    "kit-film",
     "hooks-open",
     "hooks-charts",
     "hooks-anatomy",
+    "hooks-story",
     "hooks-money",
     "hooks-appendix",
     "hooks-kit",
@@ -55,7 +58,10 @@
       "title": "Does it fit us",
       "num": "02",
       "slides": [
+        "interlude",
         "tests",
+        "doubt",
+        "trial",
         "anatomy",
         "day"
       ]

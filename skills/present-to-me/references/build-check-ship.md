@@ -3,19 +3,21 @@
 ## Set up
 
 ```bash
-node <skill folder>/scripts/new-deck.mjs ./my-deck --kind explainer --title "How the battery gets a house through the evening" --brand "Example Foods"
+node <skill folder>/scripts/new-deck.mjs ./my-deck --kind explainer --bible story-bible.md --title "How the battery gets a house through the evening" --brand "Example Foods"
 cd my-deck
 npm install
 npx playwright install chromium
 ```
 
+`--bible` is the Story Bible written in the grill. It becomes the deck's `DECK.md`, and the example's own bible is kept beside it as `DECK.example.md`: read how it is carried into the slides, then delete it.
+
 `--kind` chooses the deck you start from. Each kind is a complete deck that already passes the check: its figure, its drawings, its live slide and its morphs are wired. Its story, titles, numbers and notes are an example, and you replace every one.
 
 | Kind | For | Starts with |
 |---|---|---|
-| `explainer` | How something works, or what it is | The thing as a 3D figure, its parts one per press, the process, the numbers, a slide the room can try |
-| `versus` | A or B | Both things side by side, what is the same, the rows that differ, what differs inside, the cost over time, a chooser |
-| `decision` | Asking for a yes | Why now, options on one basis, tests, how it works, the money, the ask. This is the example deck in `assets/starter/` |
+| `explainer` | How something works, or what it is | An opening film, the thing as a 3D figure, its parts one per press, the process, the numbers, something the team measured, the limits, a slide the room can try |
+| `versus` | A or B | An opening film, both things side by side, what is the same, a test the team ran, the rows that differ, what differs inside, the cost over time, a chooser |
+| `decision` | Asking for a yes | An opening film, why now, options on one basis, an interlude, tests, the team's own trial, how it works, the money, the ask. This is the example deck in `assets/starter/` |
 | `blank` | A story that fits none of the three | A title, a questions page and a sources page |
 
 Every kind brings every tool, the kit components, the templates, the scene presets and the Anatomy scene tools. `new-deck.mjs` writes only into a new or empty folder.
@@ -26,7 +28,7 @@ Node 20 or later is required. The deck itself has no runtime dependencies. Playw
 
 ```bash
 npm run dev                      # http://localhost:5173, rebuilds and reloads on save
-npm run new -- pricing cards     # slides/pricing.html from a template: cards, drawing, split, versus, checklist
+npm run new -- pricing cards     # slides/pricing.html from a template: cards, drawing, split, versus, film, checklist
 npm run build                    # dist/ and SLIDES.md
 npm run shot -- pricing 2        # shots/pricing-2.png: the slide after press 2
 npm run check                    # every slide, every press, in a real browser, and the bar of the design kit
@@ -96,7 +98,8 @@ Treat advice as a question, not an order. A slide of controls may fairly exceed 
 - a phone-width layout (400px) that scrolls sideways;
 - the word `TODO` left on a slide or in its notes;
 - a slide that still carries the title of the example the deck was started from;
-- a deck that misses the bar of the design kit (next section).
+- a Story Bible in `DECK.md` that is missing, unfinished or still the example's (see "The story check");
+- a deck that misses the bar of the design kit (the section after that).
 
 Mark a container `data-allow-overflow` when leaving the stage is intended, for example an object that flies in.
 
@@ -110,6 +113,25 @@ Each slide's row says what the slide uses:
 
 The percentage is the share of the stage the picture fills. `text only` marks a slide with no picture. It ends with `all slides ok` or a count of problems. `--only 3,7` checks chosen slide numbers and skips the kit rules. `--shots` saves `shots/NN-id.png`.
 
+### The story check
+
+The check reads `DECK.md` before it judges the deck. The Story Bible is what the grill produces, and a deck built without it is slides about a topic.
+
+```
+story the Story Bible is filled in · 6 line(s) are ASSUMED: tell the user the deck is a draft until they confirm them
+```
+
+It fails when:
+
+- `DECK.md` is missing;
+- a section of the bible is missing: The room, The point, The glass, Acts, The running analogy, Proof, The honest list, The thread;
+- any line of `DECK.md` still says `TODO`;
+- the deck was started from an example and `DECK.md` still holds that example's one sentence.
+
+A line you had to guess starts with `ASSUMED:`. The check counts those lines and does not fail on them. Report the count to the user, with the assumptions that matter most.
+
+The check cannot read whether the analogy is good or the admissions are sincere. It makes sure they were thought about and written down. Judge the rest by reading the slide titles and the notes against the bible.
+
 ### The bar of the design kit
 
 A deck can load without an error and still be pages of text in a style of its own. The check measures what the deck draws, moves and lets the room change, and fails a deck of four body slides or more that misses a rule. Appendix slides are not counted.
@@ -118,6 +140,7 @@ A deck can load without an error and still be pages of text in a style of its ow
 |---|---|---|
 | `pictures` | Every slide has a picture | A drawing or a 3D figure that fills 6% of the stage or more, or a narrow figure that is over a third of its height. A slide marked `data-plain` is exempt (the ask, a checklist). One slide in four may be plain |
 | `photos` | A photograph is the only picture on two slides at most | An image, video or canvas of 5% of the stage or more, on a slide with no drawing |
+| `film` | A deck of eight body slides or more has a film | A slide whose section carries `data-film`: an opener, or an interlude between acts |
 | `figure` | The deck has a 3D figure | A scene placed with `Kit.figure` or `placeScene` |
 | `live` | The room can change something | A slider, a select, `.seg` buttons, or any control marked `data-live` |
 | `morph` | Something travels between slides | The same `data-morph` name on two neighbouring slides: two such joints, or one in a deck under six body slides |
@@ -169,5 +192,5 @@ After a deploy, confirm that the live page is the build you meant: fetch it and 
 
 - Do not commit, push or create a repository unless the user asks.
 - A commit takes the deck folder without `dist/`, `public-build/`, `shots/` and `node_modules/` (the `.gitignore` covers them). Keep the generated `anatomy/scenes/*.data.json` with the deck, so a fresh copy builds without running the scenes.
-- `DECK.md` is the deck's memory: the Story Brief, the colour dictionary, facts that are easy to get wrong, and a dated log of decisions with the user's own words. Update it in the same session as the change. Start every later session by reading it.
+- `DECK.md` is the deck's memory: the Story Bible, the slide list, facts that are easy to get wrong, and a dated log of decisions with the user's own words. Update it in the same session as the change. Start every later session by reading it.
 - Keep secrets (keys, passcodes) in `.env.local`, which is ignored, and never in source, notes, logs or screenshots.

@@ -14,6 +14,14 @@ Each of these happened on a real deck. Read the list once before the final check
 | A slide still described last month's decision after the plan changed. | When a decision changes, search every slide, note and script for the old fact. Keep a "facts that changed" list in `DECK.md`. |
 | The spoken script kept old numbers after the slides moved on. | Update notes and script in the same edit as the slide. |
 | The ask showed an amount the room had not seen before. | Every number on the ask appears on an earlier slide and comes from the same variable. |
+| A deck had every part of the design kit and still read as a set of charts. Nobody could say what it was arguing. | The method comes first: the grill, then the Story Bible. The check fails a deck whose bible is not filled in. |
+| The comparison that made the options clear on slide 8 never came back, and by slide 30 the audience had forgotten it. | One analogy, planned in a mapping table, appearing in every act in the same words. |
+| A second metaphor was added for a second idea, and the audience had two things to translate. | One world only. Use a small physical picture for the second idea. |
+| The talk opened on the product, and every later slide sounded like a sales pitch. | Start wide. The bowl holds only things the audience already half knows. |
+| The proof was three statistics from other people's reports. The audience asked "but does it work here?". | Run one small test on your own case and show it, with its misses. |
+| Forty minutes of dense slides with no break. Attention fell in the middle act. | An opener, and an interlude before the heaviest act. Question slides between. |
+| A film was filled with the deck's own numbers, and none of them could be explained before they were gone. | Films hold words and pictures. Numbers belong on slides. |
+| Every claim was hedged, so no admission stood out and nothing sounded sure. | Sincere means specific: one plain admission in each act, with its number. |
 | An agent given only a topic built eight slides of text in boxes: no chart drawn, no figure, no motion beyond a fade. | Start from the deck of the right kind (`new-deck.mjs --kind`) and retell it. Keep each slide's layout and hook, and change its data. `npm run check` measures the bar and fails a deck that lost the kit. |
 | An agent kept the example's slides and changed only a few words, so half the deck was about the example's subject. | The check fails while a slide still carries the example's title. Retell every slide or cut it. |
 | An agent replaced the stylesheet with its own design: dark slides and product photos. | Keep the house style. A brand changes tokens, typeface and logo. See visual-style.md. |

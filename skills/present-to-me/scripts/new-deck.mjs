@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Start a new deck from the PresentToMe starter.
-//   node new-deck.mjs <target folder> --kind explainer|versus|decision|blank [--title "…"] [--brand "…"] [--currency "$"] [--lang en]
+//   node new-deck.mjs <target folder> --kind explainer|versus|decision|blank [--bible story-bible.md] [--title "…"] [--brand "…"] [--currency "$"] [--lang en]
+// --bible is the Story Bible written in the grill. It becomes the deck's DECK.md, and the example's own bible is kept beside it
+// as DECK.example.md, to study and then delete.
 // --lang sets the page language. For Thai (th) it also adds a Thai typeface and the type rules Thai needs.
 // A kind is a complete, working deck with the design kit already wired: a 3D figure, drawings that move on every press,
 // a slide the room can change, and elements that travel between slides. Its story and its data are examples: replace them.
@@ -10,22 +12,24 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const KINDS = {
-  explainer: "how something works, or what it is: the thing, its parts, the process, the numbers, a slide the room can try",
-  versus: "A or B: two things on the same measures, what differs inside, the cost over time, a chooser",
+  explainer: "how something works, or what it is: an opening film, the thing, its parts, the process, the numbers, a slide the room can try",
+  versus: "A or B: an opening film, two things on the same measures, a test the team ran, what differs inside, the cost over time, a chooser",
   decision: "asking for a yes: why now, options on one basis, tests, how it works, the money, the ask",
   blank: "a title, questions and sources only, for a story that fits none of the three",
 };
 const args = process.argv.slice(2);
 const flag = (n) => args.includes(`--${n}`);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
-const VALUED = new Set(["title", "brand", "currency", "lang", "kind"]);
+const VALUED = new Set(["title", "brand", "currency", "lang", "kind", "bible"]);
 const target = args.find((a, i) => !a.startsWith("--") && !(i > 0 && VALUED.has(args[i - 1].slice(2))));
 const kind = flag("example") ? "decision" : opt("kind", "");
 const kinds = Object.entries(KINDS).map(([k, d]) => `  ${k.padEnd(10)} ${d}`).join("\n");
 if (!target || !KINDS[kind]) {
-  console.error(`usage: node new-deck.mjs <target folder> --kind <kind> [--title "…"] [--brand "…"] [--currency "$"] [--lang en]\n\nChoose the kind from what the talk is for:\n${kinds}`);
+  console.error(`usage: node new-deck.mjs <target folder> --kind <kind> [--bible story-bible.md] [--title "…"] [--brand "…"] [--currency "$"] [--lang en]\n\nChoose the kind from what the talk is for:\n${kinds}`);
   process.exit(1);
 }
+const bible = opt("bible", "") ? path.resolve(opt("bible", "")) : null;
+if (bible && !fs.existsSync(bible)) { console.error(`${bible} does not exist. --bible names the Story Bible written in the grill.`); process.exit(1); }
 
 // a language whose script the default typefaces lack brings a companion face and its own type rules
 const LANGS = { th: { family: "IBM+Plex+Sans+Thai:wght@400;500;600;700", css: "styles/lang-th.css" } };
@@ -52,9 +56,9 @@ const brand = opt("brand", whole ? null : "");
 const NEVER = new Set(["node_modules", "dist", "public-build", "shots", ".DS_Store", ".impeccable", "package-lock.json", "SLIDES.md", "recipe.json"]);
 // the decision deck's own story: left out of every other kind
 const DECISION_ONLY = new Set([
-  ...["film", "title", "pressures", "options", "tests", "anatomy", "day", "money", "decision", "kit"].map((s) => `slides/${s}.html`),
-  ...["hooks-open", "hooks-charts", "hooks-anatomy", "hooks-money", "hooks-kit", "model", "sources"].map((s) => `src/js/${s}.js`),
-  "styles/slides-charts.css", "styles/slides-anatomy.css", "brand/logo.svg", "deck.config.json", "DECK.md",
+  ...["film", "title", "pressures", "options", "interlude", "tests", "doubt", "trial", "anatomy", "day", "money", "decision", "kit"].map((s) => `slides/${s}.html`),
+  ...["hooks-open", "hooks-charts", "hooks-anatomy", "hooks-story", "hooks-money", "hooks-kit", "model", "sources"].map((s) => `src/js/${s}.js`),
+  "styles/slides-charts.css", "styles/slides-anatomy.css", "styles/slides-story.css", "brand/logo.svg", "deck.config.json", "DECK.md",
   ...["hero", "system"].flatMap((s) => [`anatomy/scenes/${s}.mjs`, `anatomy/scenes/${s}.data.json`]),
 ]);
 
@@ -84,7 +88,7 @@ if (whole) {
     brand: { name: brand, logo: "brand/logo.svg" },
     fonts: base.fonts,
     styles: ["styles/style.css", "styles/kit.css", "styles/slides.css"],
-    scripts: ["engine", "presenter-link", "iso", "model", "sources", "kit", "kit-figure", "hooks", "hooks-appendix", "main"],
+    scripts: ["engine", "presenter-link", "iso", "model", "sources", "kit", "kit-figure", "kit-film", "hooks", "hooks-appendix", "main"],
     chapters: [
       { title: "Open", num: null, slides: ["title"] },
       { title: "Why now", num: "01", slides: [] },
@@ -178,14 +182,22 @@ const QA = [
   write("deck.config.json", JSON.stringify(forLang(cfg), null, 2) + "\n");
 }
 
-// The titles the deck starts with. The check reports any slide that still carries one: an example slide that was never rewritten.
+// The user's Story Bible becomes the deck's memory. The example's own bible stays beside it, to study
+if (bible) {
+  const mine = path.join(OUT, "DECK.md");
+  if (kind !== "blank") fs.renameSync(mine, path.join(OUT, "DECK.example.md"));
+  fs.writeFileSync(mine, fs.readFileSync(bible, "utf8").replace("{{TITLE}}", readJson(cfgFile).title));
+}
+
+// The titles and the one sentence the deck starts with. The check reports a slide that still carries such a title, and a DECK.md
+// that still holds that sentence: an example that was never retold.
 if (kind !== "blank") {
   const titles = {};
   for (const f of fs.readdirSync(path.join(OUT, "slides"))) {
     const m = fs.readFileSync(path.join(OUT, "slides", f), "utf8").match(/<section\b[^>]*\bdata-title="([^"]*)"/);
     if (f.endsWith(".html") && m && !["qa", "sources"].includes(f.replace(".html", ""))) titles[f.replace(".html", "")] = m[1];
   }
-  write(".recipe.json", JSON.stringify({ kind, titles }, null, 2) + "\n");
+  write(".recipe.json", JSON.stringify({ kind, sentence: recipe ? readJson(recipe).title : readJson(path.join(STARTER, "deck.config.json")).title, titles }, null, 2) + "\n");
 }
 
 console.log(`${kind[0].toUpperCase() + kind.slice(1)} deck written to ${OUT}
@@ -194,7 +206,7 @@ Next:
   cd ${path.relative(process.cwd(), OUT) || "."}
   npm install && npx playwright install chromium     (ask the user first: this downloads a browser)
   npm run dev            # http://localhost:5173
-  npm run new -- <id> cards|drawing|split|versus|checklist
+  npm run new -- <id> cards|drawing|split|versus|film|checklist
   npm run build && npm run check
 
-Fill in DECK.md first: the Story Brief and the colour dictionary.`);
+${bible ? `DECK.md is your Story Bible.${kind === "blank" ? "" : " DECK.example.md is the example's: read how it is carried into the slides, then delete it."}` : "Fill in DECK.md first: the Story Bible, from the interview in references/grill-with-me.md."}`);

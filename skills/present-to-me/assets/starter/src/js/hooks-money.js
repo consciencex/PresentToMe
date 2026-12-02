@@ -52,7 +52,7 @@
   }
   // the state after press k, with nothing moving
   function settle(k) {
-    OPTIONS.forEach(op => { const L = o.L[op.id], on = k >= SHOW[op.id]; set(L.g, on ? 1 : 0); L.path.style.strokeDasharray = ''; L.path.style.strokeDashoffset = ''; set(L.lab, 1); L.marks.forEach(m => set(m, 1)); });
+    OPTIONS.forEach(op => { const L = o.L[op.id], on = k >= SHOW[op.id]; set(L.g, on ? 1 : 0); L.path.style.strokeDasharray = ''; L.path.style.strokeDashoffset = ''; set(L.lab, 1); L.marks.forEach(m => set(m, on ? 1 : 0)); });
     set(o.zRent, k >= 1 ? 1 : 0); set(o.zOwn, k >= 2 ? 1 : 0);
   }
   // press k draws its line, then fades in the end label, the crossing rings and the band

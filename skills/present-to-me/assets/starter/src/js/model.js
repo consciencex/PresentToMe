@@ -32,6 +32,18 @@ const TESTS = [
   { id: 'pay', name: 'Payback', q: 'Does it pay back inside our limit?', unit: 'years', need: 7, have: null, pass: 'atMost', more: 'Our rule for equipment: 7 years' },   // have is filled from the model
 ];
 const testPasses = t => t.have != null && (t.pass === 'atMost' ? t.have <= t.need : t.have >= t.need);
+// our own test of the installer's forecast: one panel of the quoted type and a meter on our roof, read every evening.
+// kWh a day, in the order measured. The pass mark was fixed before the first reading, and it is on the whole run, not on a day
+const TRIAL = {
+  forecastDay: 2.4,     // the installer's forecast for this one panel on this roof, kWh a day
+  passShare: 0.9,       // the pass mark: the run must make this share of the forecast
+  days: [2.7, 2.6, 2.8, 1.2, 2.5, 2.7, 2.6, 0.9, 1.5, 2.6, 2.8, 2.7, 2.5, 2.6],
+};
+// what the run came to. short lists the days that made less than the forecast, by number: they stay on the slide, in red
+function runTrial(T) {
+  const total = T.days.reduce((t, v) => t + v, 0), forecast = T.forecastDay * T.days.length;
+  return { total, forecast, share: total / forecast, pass: total / forecast >= T.passShare, short: T.days.flatMap((v, i) => v < T.forecastDay ? [i + 1] : []) };
+}
 
 // Like for like: the three options are compared on the same energy, the share of our use the roof can supply.
 // The rest comes from the grid at the same price whichever option we take, so it is left out of every line.
@@ -56,6 +68,7 @@ function runModel(I) {
     end: { grid: cum.grid[months], ppa: cum.ppa[months], own: cum.own[months] },
     sunKwh: DAY.sun.reduce((t, v) => t + v, 0), loadKwh: DAY.load.reduce((t, v) => t + v, 0),
     noonShare: Math.max(...DAY.sun.map((v, h) => v / DAY.load[h])),
+    trial: runTrial(TRIAL),
   };
 }
 const yrs = m => m == null ? 'never' : (m / 12).toFixed(1) + ' yrs';
@@ -69,6 +82,7 @@ function recompute() {
   set('bill', fmtMoney(INPUT.billMonth)); set('billYear', fmtMoney(INPUT.billMonth * 12));
   set('capex', fmtMoney(INPUT.capex)); set('om', fmtMoney(INPUT.omYear));
   set('payback', yrs(MODEL.payback)); set('saved', fmtMoney(MODEL.saved)); set('saveYear1', fmtMoney(MODEL.saveYear1));
+  set('trialDays', TRIAL.days.length); set('trialPass', Math.round(TRIAL.passShare * 100) + '%'); set('trialShare', Math.round(MODEL.trial.share * 100) + '%'); set('trialShort', MODEL.trial.short.length);
   set('years', INPUT.years); set('cover', Math.round(INPUT.cover * 100) + '%'); set('growth', (INPUT.growth * 100).toFixed(1) + '%');
   document.dispatchEvent(new CustomEvent('model'));      // hooks that draw from the model redraw on this event
 }

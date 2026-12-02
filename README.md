@@ -2,7 +2,7 @@
 
 The storytelling method of Wai (Suppanimit Meemungkit), packaged as an agent skill. It makes a hard subject easy to understand by telling it as an interactive presentation.
 
-Ask your coding agent for a presentation and it does three things. It finds the story first. It tells the story in the shape of a martini glass: a narrow stem where the presenter leads one idea at a time, then a wide mouth where the audience explores. And it uses design to carry the explanation: raised white cards, colour that means something, motion on every key press, drawn charts, 3D anatomy figures, numbers the room can tune live, and objects that travel from one slide into the next.
+Ask your coding agent for a presentation and it does three things. It interviews you, at length, until it knows the story. It tells that story the way Wai tells one: start wide, narrow to one deep line, open out at the end, with one everyday comparison carried all the way through. And it uses design to carry the explanation: raised white cards, colour that means something, motion on every key press, drawn charts, 3D anatomy figures, short films, numbers the room can tune live, and objects that travel from one slide into the next.
 
 The result runs in a browser and ships as one offline HTML file. It works in Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and any other agent that reads [Agent Skills](https://agentskills.io).
 
@@ -12,9 +12,34 @@ The result runs in a browser and ships as one offline HTML file. It works in Cla
 
 Every slide on this page comes from the decks that ship with the skill. Their stories and every number in them are invented.
 
-## You start from a finished deck
+## The method: seven moves
 
-Version 1.0 gave the agent a blank deck and eleven guides. Agents with a one-line request built pages of text in boxes. Version 1.1 gives the agent a finished deck of the right kind, with every part of the design kit already wired and moving. The agent retells it for your story.
+How a talk is told matters more than how it looks. The skill teaches seven moves, and the design kit exists to make them visible.
+
+1. **The martini glass.** Start wide: the trend, the world outside, where you stand in it. Narrow step by step to one line of reasoning that is deep and never hard. Then open out at the end, so the audience thinks for themselves and decides.
+2. **An opener and interludes.** A short film before the title, and another between acts: large words, one moving picture at a time, your music or voice if you have them. The talk is never one dense block.
+3. **One running analogy.** One comparison from the audience's daily life, carried from the first slide to the last. In Wai's own deck, paying a cloud service for every use is taking a taxi, renting capacity is leasing a car, and owning the machine is buying a car: you have to understand its parts, you are free to use it as you like, and a car left parked is money wasted.
+4. **Sincerity.** The deck says what the proposal does not do, what gets harder after yes, and where the alternative wins.
+5. **Proof you made yourself.** Beside the statistics from outside, a slide shows what your own team tried on your own case, with the misses.
+6. **Continuity.** The subject changes by carrying an object across the slide change: the machine on one slide travels into the room on the next.
+7. **Three colours.** Three at most, one role each, kept in every chart, figure, title and film.
+
+The same moves show up in the best-known keynotes. [great-talks.md](skills/present-to-me/references/great-talks.md) sets the method beside Apple's product events and NVIDIA's keynotes, with sources, and lists the popular claims that could not be confirmed.
+
+## It interviews you first
+
+None of the seven moves can be drawn from a topic. They are in your head and in your files. So before any slide, the agent runs **Grill with me**:
+
+- It asks for your documents and reads them first, so it never asks what a file already answers.
+- Then twelve short rounds, about forty questions, one at a time, each with its own best guess: the room, the point, the wide view, the line, the analogy, the proof and what you tried yourself, the honest part, the pace, the thread, the numbers, the ending, the practical.
+- It writes the answers into a Story Bible that you approve. The deck's own check fails while the bible is unfinished.
+- Short of time, you can stop it at any round. It then marks what it had to guess, and tells you.
+
+Plan twenty to forty minutes for it. Everything good in the deck comes from there.
+
+## It starts from a finished deck
+
+After the interview the agent does not face a blank page. It starts from a finished deck of the right kind, where the method and the design kit are already working: an opening film, a running analogy, a slide of the team's own proof, figures that travel between slides. It retells that deck for your story.
 
 | Kind | For a request like | What it starts with |
 |---|---|---|
@@ -29,19 +54,9 @@ Version 1.0 gave the agent a blank deck and eleven guides. Agents with a one-lin
 
 ![The slides of the decision deck](docs/images/deck-decision.png)
 
-## The story comes first
-
-How a talk is told matters more than how it looks, so the skill starts with the story and makes every design choice serve it.
-
-- **Grill with me.** Before any slide, the agent interviews you, one question at a time, each with its own best guess. It keeps asking until it knows who decides, what they should do, and the one sentence they should remember.
-- **A Story Brief and a storyboard you approve.** Eight lines, then a slide list where every title is a claim and every slide names the picture that proves it.
-- **The martini glass.** The stem comes first. You lead the room along one path, one idea and one press at a time, until everyone understands the same thing. Then the mouth opens. The audience asks, you move a slider or open an appendix page, and the deck answers. No control appears before the claim it tests has been made. The shape is the one Segel and Heer describe in [Narrative Visualization: Telling Stories with Data](https://idl.uw.edu/papers/narrative).
-- **An arc for each kind of talk.** An explainer goes from the outside of a thing to its inside to its use. A versus removes everything that does not separate the two. A decision puts the outside world before the proposal and the ask after every number in it has been seen.
-- **One press, one sentence.** Each key press reveals what you say next, so the audience listens to you and does not read ahead.
-
 ## The design kit
 
-Seven parts. Each one has a ready-made way to build it, so the agent spends its effort on your story.
+Each part has a ready-made way to build it, so the agent spends its effort on your story.
 
 **Raised white cards.** One idea per card: a small tag, a short heading, one drawing, one line.
 
@@ -50,6 +65,10 @@ Seven parts. Each one has a ready-made way to build it, so the agent spends its 
 **Colour with meaning.** Three colours, each with one meaning for the whole deck. Titles, lines and figures use the same three, so a chart needs no legend.
 
 **Motion on every press.** Lines draw, bars grow, a tank fills, parts lift apart. Each movement shows an order or a cause that a still picture would leave the audience to work out.
+
+**Films.** The opener and the interludes are written as a list of scenes: large words, and one moving picture each. This one sits before the act that tests the roof, and retells the deck's analogy: buying the panels is like buying a car, so look under the bonnet.
+
+![An interlude film: the parts of the system float out one by one, each named as a part of a car](docs/images/kit-film.gif)
 
 **Drawn visuals.** Nine chart components in the house style, each animated and each a few lines to use: bars, versus rows, lines that cross, stacked areas, a tank, dots, a timeline, steps, one big number.
 
@@ -69,10 +88,12 @@ Seven parts. Each one has a ready-made way to build it, so the agent spends its 
 
 ## A check that holds the bar
 
-`npm run check` opens every slide at every press in a real browser. It fails on script errors, missing files, clipped text and content that leaves the stage. It also measures the design kit, and fails a deck that lost it.
+`npm run check` opens every slide at every press in a real browser. It fails on script errors, missing files, clipped text and content that leaves the stage. It also reads the Story Bible and measures the design kit, and fails a deck that is missing either.
 
 | Rule | What it measures |
 |---|---|
+| The Story Bible is filled in | Every section from the interview is written, with no placeholder left |
+| A long talk has a film | A deck of eight slides or more opens with a film or has one between its acts |
 | Every slide has a picture | A drawing or a 3D figure that fills 6% of the stage or more |
 | Photos are evidence | A photograph is the only picture on two slides at most |
 | The deck has a 3D figure | At least one scene on a slide |
@@ -120,13 +141,13 @@ Requirements: Node.js 20 or later. The check and the screenshot tools use Playwr
 
 Ask for a presentation in your own words.
 
-> Explain how a heat pump works to homeowners. Ten minutes. Thai slides.
+> Explain how a heat pump works to homeowners. Ten minutes. Thai slides. Grill me first.
 
 > Make slides comparing our two laptop models for the sales team.
 
 > Make a 15-minute deck for our board on moving the warehouse to solar. The quote and last year's bills are in ./docs.
 
-The agent reads what you gave it, asks its questions, shows you the brief and the slide list, then retells the deck slide by slide and shows you screenshots as it goes.
+The agent reads what you gave it, interviews you, shows you the Story Bible and the slide list, then retells the deck slide by slide and shows you screenshots as it goes.
 
 To look at a deck yourself:
 
@@ -157,10 +178,13 @@ The skill was reviewed for safety before release, and its tools are covered by t
 skills/present-to-me/
 ├── SKILL.md                        the kinds, the kit, the bar, the workflow, the rules
 ├── references/
-│   ├── grill-with-me.md            the interview and the Story Brief
-│   ├── story.md                    the arcs, the martini glass, continuity, titles
-│   ├── kit-components.md           the nine chart components, with an example each
-│   ├── slide-patterns.md           thirty-five patterns: layout, presses, technique, what goes wrong
+│   ├── grill-with-me.md            the interview: twelve rounds, and the Story Bible
+│   ├── story.md                    the method: the martini glass, sincerity, proof, continuity
+│   ├── analogy.md                  finding one everyday comparison and carrying it to the end
+│   ├── films-and-interludes.md     the opening film and the films between acts
+│   ├── great-talks.md              the method beside Apple's and NVIDIA's keynotes, with sources
+│   ├── kit-components.md           the chart components and the film, with an example each
+│   ├── slide-patterns.md           thirty-nine patterns: layout, presses, technique, what goes wrong
 │   ├── anatomy-3d.md               3D figures: presets, Kit.figure, writing a scene
 │   ├── motion-and-interaction.md   presses in any order, morphs, timings, live numbers
 │   ├── visual-style.md             raised cards, colour, type, keeping the house style

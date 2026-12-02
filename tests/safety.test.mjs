@@ -195,3 +195,31 @@ test("a deck started from an example records the example's titles, and a blank d
     assert.ok(!("sources" in titles) && !("qa" in titles));
   }
 });
+
+test("new-deck takes the Story Bible from the grill as DECK.md and keeps the example's beside it", () => {
+  const bible = path.join(tmp(), "story-bible.md");
+  fs.writeFileSync(bible, "# DECK.md · {{TITLE}}\n\n## Story Bible\n\n### The room\n\n- Who decides: the operations manager\n");
+  for (const kind of KINDS) {
+    const d = path.join(tmp(), "deck");
+    execFileSync(process.execPath, [NEW_DECK, d, "--kind", kind, "--bible", bible, "--title", "Vans that charge"], { stdio: "pipe" });
+    const mine = fs.readFileSync(path.join(d, "DECK.md"), "utf8");
+    assert.match(mine, /Who decides: the operations manager/);
+    assert.match(mine, /^# DECK\.md · Vans that charge/);
+    assert.equal(fs.existsSync(path.join(d, "DECK.example.md")), kind !== "blank", kind);
+  }
+});
+
+test("new-deck stops before writing anything when the Story Bible it was given does not exist", () => {
+  const d = path.join(tmp(), "deck");
+  const r = spawnSync(process.execPath, [NEW_DECK, d, "--kind", "versus", "--bible", path.join(tmp(), "nowhere.md")], { encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /does not exist/);
+  assert.ok(!fs.existsSync(d));
+});
+
+test("a deck started from an example records that example's one sentence", () => {
+  for (const kind of ["explainer", "versus", "decision"]) {
+    const { sentence } = JSON.parse(fs.readFileSync(path.join(deck(kind), ".recipe.json"), "utf8"));
+    assert.ok(sentence && sentence.length > 10, `${kind}: ${sentence}`);
+  }
+});

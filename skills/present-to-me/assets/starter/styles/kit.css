@@ -10,3 +10,31 @@ svg.kit-svg { display: block; width: 100%; height: auto; overflow: hidden }
 .kit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 22px }
 .kit-grid .kit-num { justify-content: center; flex: 1 }
 .kit-grid .kit-num .big { font-size: 84px }
+
+/* ---------- film (src/js/kit-film.js): one drawing that fills the stage, and its player ----------
+   The type of a film is set here and not in the script, so a language stylesheet can change it.
+   The script reads the size and the line height back to place the lines. */
+.kit-film { position: absolute; inset: 0 }
+.fm-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+.fm-scene { --kf: var(--m1); --kf-ink: var(--m1-ink) }
+.fm-scene[data-tone="m2"] { --kf: var(--m2); --kf-ink: var(--m2-ink) }
+.fm-scene[data-tone="m3"] { --kf: var(--m3); --kf-ink: var(--m3-ink) }
+.fm-stage .fm-words { font: 700 74px/1.13 var(--f-display); font-stretch: 112%; letter-spacing: -.012em; fill: var(--fg) }
+.fm-stage .fm-alone { font-size: 124px }
+.fm-stage .fm-em { fill: var(--kf-ink) }
+.fm-stage .fm-sub { font: 500 28px/1.5 var(--f-mono); fill: var(--fg-3) }
+.fm-stage .fm-alone + .fm-sub { font-size: 36px }
+.fm-stage .fm-flash { font: 700 132px/1 var(--f-display); font-stretch: 112%; letter-spacing: -.012em; fill: var(--fg) }
+.fm-stage .fm-label { font: 600 34px/1 var(--f-body); fill: var(--fg) }
+.fm-lead path { fill: none; stroke: var(--kf); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round }
+.fm-lead circle { fill: var(--kf); stroke: var(--bg); stroke-width: 3 }
+.fm-stage .fm-num { font: 700 220px/1 var(--f-display); font-stretch: 118%; letter-spacing: -.02em; font-variant-numeric: tabular-nums; fill: var(--fg) }
+.fm-stage .fm-unit { font-size: .36em; font-stretch: 100%; font-weight: 600; letter-spacing: 0; fill: var(--fg-3) }
+.fm-stage .fm-line { font: 500 34px/1 var(--f-body); fill: var(--fg-3) }
+.fm-stage .fm-note { font: 500 26px/1 var(--f-mono); fill: var(--fg-3) }
+.fm-stage .iso[data-theme] { --anatomy-face: color-mix(in srgb, var(--kf) 34%, white); --anatomy-lit-top: color-mix(in srgb, var(--kf) 18%, white); --anatomy-lit-shade: color-mix(in srgb, var(--kf) 60%, white); --anatomy-lit: var(--kf-ink) }
+.fm-ctl { position: absolute; left: 120px; right: 120px; bottom: 22px; display: flex; align-items: center; gap: 20px; opacity: .85; transition: opacity .4s }
+.fm-btn { width: 54px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg-2); font-size: 20px; cursor: pointer }
+.fm-btn[aria-pressed="false"] { color: var(--line); text-decoration: line-through }
+.fm-ctl input { flex: 1 }
+.fm-time { font-size: 20px; color: var(--fg-3); min-width: 130px; text-align: right }

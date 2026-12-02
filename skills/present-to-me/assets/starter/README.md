@@ -39,7 +39,7 @@ Open `dist/index.html` through the dev server, or `dist/offline.html` straight f
 | A logo | `assets/logos/<name>.svg` |
 
 ```bash
-npm run new -- <id> cards     # a new slide from a template: cards, drawing, split, versus, checklist
+npm run new -- <id> cards     # a new slide from a template: cards, drawing, split, versus, checklist, film
 npm run build                 # dist/ and SLIDES.md. ✗ is an error, · is advice
 npm run shot -- <id> <press>  # shots/<id>-<press>.png
 npm run check                 # every slide at every press in a real browser, and the bar of the design kit
@@ -48,7 +48,7 @@ npm run fonts                 # embed the typefaces in the offline file
 npm run build:public          # public-build/ with no speaker notes, for sharing
 ```
 
-`DECK.md` holds the story brief, the colour dictionary and the decision log. Read it before changing the deck. `SLIDES.md` and `dist/` are generated.
+`DECK.md` holds the Story Bible (the room, the point, the analogy, the proof, the honest list), the slide list and the decision log. Read it before changing the deck. `SLIDES.md` and `dist/` are generated.
 
 ## Share it
 

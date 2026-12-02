@@ -1,0 +1,31 @@
+<!--
+  Template "film": a short film that plays by itself when its slide is entered. It opens a talk, or sits between two acts.
+  Use: node tools/new-slide.mjs <id> film
+  The film is a list of scenes, and each <template> is one scene. A scene is one line of large words and one moving
+  picture at most.
+  1. Write the words inside the template, three to nine of them. <em> colours one word. <br> starts a second line, which
+     arrives a beat after the first.
+  2. Choose the picture with one attribute. With none, the words stand alone and large.
+         data-chart="bars"      a kit chart by name (bars, lines, area, tank, dots, timeline, steps, versus, number),
+                                with its options as JSON in data-kit-data
+         data-figure="device"   a 3D figure by scene name. It settles together. data-apart takes it apart instead, and
+                                data-lit="lid | board" lights pieces when it has moved
+         data-parts="lid: The screen | board: The chip"   with data-figure. The pieces float out one at a time, each
+                                with its name beside it. Until the figure exists, the scene says which file to write
+         data-flash="one | two | three"   terms that pass one after another. data-faster speeds them up until they blur
+  3. Set the time. data-seconds is how long a scene holds (4). data-each is the seconds for each part (1.2).
+  On a scene: data-sub is a small line under the words, and data-tone="m2" changes the colour of the <em> word and of the
+  lit pieces. On the film element: data-audio="media/name.mp3" plays a file from public/media/, and the sound's clock then
+  drives the film.
+  A drawing of your own needs JavaScript. In a hooks file, write H["id"] = Kit.film({ scenes: [{ words, draw(g, t) { … } }] }).
+  references/kit-components.md has every field.
+-->
+<section class="slide bare" id="new-slide" data-title="Short title for the menu" data-steps="0" data-film>
+  <div data-kit="film" aria-label="Say what the film shows, scene by scene, and give its last line">
+    <template data-chart="bars" data-kit-data='{"items":[{"label":"Before","value":1},{"label":"Now","value":2},{"label":"Next","value":3,"tone":"m1"}]}'>The world outside, in <em>one line</em>.</template>
+    <template data-figure="device" data-parts="lid: The first part | board: The second part | battery: The third part">Every part is a <em>decision</em>.</template>
+    <template data-flash="A term | Another term | A third | A fourth | A fifth | A sixth" data-faster>And there is a lot to <em>learn</em>.</template>
+    <template data-seconds="3">The title of the <em>next slide</em>,<br>word for word.</template>
+  </div>
+  <aside class="notes"><h4>Film · about 17 seconds</h4><p>Say nothing. Let it play.</p><p>Its last line is the title of the next slide, word for word. Press → when it ends.</p></aside>
+</section>
