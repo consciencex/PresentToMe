@@ -126,7 +126,9 @@ It fails when:
 - `DECK.md` is missing;
 - a section of the bible is missing: The room, The point, The glass, Acts, The running analogy, Proof, The honest list, The thread;
 - any line of `DECK.md` still says `TODO`;
-- the deck was started from an example and `DECK.md` still holds that example's one sentence.
+- the deck was started from an example and `DECK.md` still holds that example's one sentence;
+- the running analogy has no line `- The words stay fixed:` with its words in quotes;
+- the slide list in `DECK.md` and the deck's order differ. Appendix rows are not compared. The bible decides: put a new slide in the list first, then build it.
 
 A line you had to guess starts with `ASSUMED:`. The check counts those lines and does not fail on them. Report the count to the user, with the assumptions that matter most.
 
@@ -140,6 +142,7 @@ A deck can load without an error and still be pages of text in a style of its ow
 |---|---|---|
 | `pictures` | Every slide has a picture | A drawing or a 3D figure that fills 6% of the stage or more, or a narrow figure that is over a third of its height. A slide marked `data-plain` is exempt (the ask, a checklist). One slide in four may be plain |
 | `photos` | A photograph is the only picture on two slides at most | An image, video or canvas of 5% of the stage or more, on a slide with no drawing |
+| `analogy` | The analogy is shown, not only said | One of the words on the bible's line `- The words stay fixed:` is in the text of a slide, outside its notes, in every chapter after the first. Words in a film's scenes count. An English word counts whole, with or without its article and plural; a Thai word counts wherever it appears |
 | `film` | A deck of eight body slides or more has a film | A slide whose section carries `data-film`: an opener, or an interlude between acts |
 | `figure` | The deck has a 3D figure | A scene placed with `Kit.figure` or `placeScene` |
 | `live` | The room can change something | A slider, a select, `.seg` buttons, or any control marked `data-live` |

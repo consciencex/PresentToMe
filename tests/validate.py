@@ -73,6 +73,19 @@ for h in re.findall(r'"([^"]+)"', re.search(r"const BIBLE = \[([^\]]+)\]", check
         if not re.search(r"(?m)^#{2,4} " + re.escape(h) + r"\s*$", d): bad.append(f"recipes/{kind}/DECK.md has no section \"{h}\"")
     if not re.search(r"(?m)^#{2,4} " + re.escape(h) + r"\s*$", open(os.path.join(ST, "DECK.md"), encoding="utf-8").read()): bad.append(f"starter/DECK.md has no section \"{h}\"")
 
+# every example bible names its analogy's fixed words, and its slide list is its deck's order, as the check requires
+def slide_list(text):
+    part = re.split(r"(?m)^#{2,4} Slide list\s*$", text)
+    rows = [[c.strip() for c in l.split("|")[1:-1]] for l in re.split(r"(?m)^#{1,4} ", part[1])[0].splitlines() if l.strip().startswith("|")] if len(part) > 1 else []
+    head = [c.lower() for c in rows[0]] if rows else []
+    return [r[head.index("id")].strip("`") for r in rows[2:] if not re.search(r"appendix", r[head.index("chapter")], re.I)] if "id" in head else []
+if not re.search(r"(?m)^- The words stay fixed:", template): bad.append("DECK.template.md has no line \"- The words stay fixed:\"")
+for name, bible, cfg in [("decision", os.path.join(ST, "DECK.md"), os.path.join(ST, "deck.config.json"))] + [(k, os.path.join(SK, "assets/recipes", k, "DECK.md"), os.path.join(SK, "assets/recipes", k, "recipe.json")) for k in ["explainer", "versus"]]:
+    text = open(bible, encoding="utf-8").read()
+    if not re.search(r'(?m)^- The words stay fixed:.*"[^"]+"', text): bad.append(f"the {name} bible has no fixed analogy words in quotes")
+    order = [s for c in json.load(open(cfg, encoding="utf-8"))["chapters"] if c.get("num") != "A" for s in c["slides"]]
+    if slide_list(text) != order: bad.append(f"the {name} bible's slide list {slide_list(text)} is not its deck's order {order}")
+
 # house punctuation: no long dashes, no curly quotes, in anything we wrote
 MARKS = (("—", "em dash"), ("–", "en dash"), ("“", "curly quote"), ("”", "curly quote"), ("’", "curly apostrophe"))
 for p in files((".md", ".html", ".js", ".mjs", ".css", ".json", ".py")):

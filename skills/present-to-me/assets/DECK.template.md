@@ -41,6 +41,7 @@ The world: TODO
 
 - Where it breaks: TODO
 - The line to repeat: TODO
+- The words stay fixed: TODO (each word of the analogy in quotes, exactly as the slides print it, as in "the taxi", "the leased car". The check looks for them on the slides)
 
 ### Proof
 

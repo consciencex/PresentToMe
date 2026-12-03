@@ -69,7 +69,8 @@ Rules for the table:
 
 - **Introduce it once, plainly.** "Think of it as getting around town." One sentence, on the slide where the options first appear.
 - **After that, use it without explaining it.** A word in a title, a line on a card, a scene in a film. Re-explaining it tells the audience you think they forgot.
-- **Use the same words every time.** If the service is "the taxi" on slide 8, it is not "a cab" or "a ride-hailing app" on slide 30.
+- **Use the same words every time.** If the service is "the taxi" on slide 8, it is not "a cab" or "a ride-hailing app" on slide 30. List them in the bible on one line, `- The words stay fixed: "the taxi", "the leased car", "your own car"`, in the language and spelling the slides print.
+- **Put it on the slide, not only in the notes.** An analogy the presenter only says is gone when the slide is shared, and the audience never sees the two worlds side by side. Every act after the one that introduces it shows one of its words on screen. `npm run check` looks for the fixed words in every chapter after the first, and fails a chapter that has them only in its notes.
 - **Give it a film.** An interlude that shows the analogy as a picture is the strongest single appearance. The audience rests and learns at once.
 - **Let it make the closing argument.** The last appearance should be the line the audience repeats afterwards.
 - **Keep it in the colour.** If the taxi is the blue option, anything about the taxi is blue.

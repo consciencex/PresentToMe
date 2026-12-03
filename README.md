@@ -39,7 +39,7 @@ Plan twenty to forty minutes for it. Everything good in the deck comes from ther
 
 ## It starts from a finished deck
 
-After the interview the agent does not face a blank page. It starts from a finished deck of the right kind, where the method and the design kit are already working: an opening film, a running analogy, a slide of the team's own proof, figures that travel between slides. It retells that deck for your story.
+After the interview the agent does not face a blank page. It starts from a finished deck of the right kind, where the method and the design kit are already working: an opening film, a running analogy, a slide of the team's own proof, figures that travel between slides. It retells that deck for your story. The order of slides comes from your story, not from the example: the slide list in the Story Bible decides which example slides stay, which go and which are new, and the deck is laid out from it.
 
 | Kind | For a request like | What it starts with |
 |---|---|---|
@@ -92,7 +92,8 @@ Each part has a ready-made way to build it, so the agent spends its effort on yo
 
 | Rule | What it measures |
 |---|---|
-| The Story Bible is filled in | Every section from the interview is written, with no placeholder left |
+| The Story Bible is filled in | Every section from the interview is written, with no placeholder left, and its slide list is the deck's order |
+| The analogy is on the slides | One of its fixed words is on screen in every act after the first, not only in the speaker notes |
 | A long talk has a film | A deck of eight slides or more opens with a film or has one between its acts |
 | Every slide has a picture | A drawing or a 3D figure that fills 6% of the stage or more |
 | Photos are evidence | A photograph is the only picture on two slides at most |

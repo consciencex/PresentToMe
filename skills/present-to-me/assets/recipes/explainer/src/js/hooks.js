@@ -122,8 +122,14 @@
   const HALO = ';paint-order:stroke;stroke:var(--bg);stroke-width:6px;stroke-linejoin:round';
   const ink = tone => C[/^m\d$/.test(tone) ? tone + '-ink' : tone];
   const light = (fig, pieces) => fig.querySelectorAll('[data-piece]').forEach(g => g.querySelectorAll('.iso-solid').forEach(e => pieces.includes(g.dataset.piece) ? e.setAttribute('data-lit', '') : e.removeAttribute('data-lit')));
-  // a figure box takes the largest width that keeps the scene's shape inside the element around it, less the height of what shares that element
-  const fit = (box, scn) => { const room = box.parentNode, taken = [...room.children].reduce((t, e) => t + (e !== box && getComputedStyle(e).position !== 'absolute' ? e.offsetHeight : 0), 0); box.style.width = Math.floor(Math.min(room.clientWidth, (room.clientHeight - taken) * scn.data.W / scn.data.H)) + 'px'; };
+  // a figure box takes the largest width that keeps the scene's shape inside the element around it, less the height of what shares that element.
+  // A tall figure (a rocket) may take the full height. A bulky one stops at AREA of the stage, so it never crowds the words beside it
+  const AREA = 0.17;
+  const fit = (box, scn) => {
+    const room = box.parentNode, taken = [...room.children].reduce((t, e) => t + (e !== box && getComputedStyle(e).position !== 'absolute' ? e.offsetHeight : 0), 0);
+    const w = Math.min(room.clientWidth, (room.clientHeight - taken) * scn.data.W / scn.data.H), h = w * scn.data.H / scn.data.W;
+    box.style.width = Math.floor(w * Math.min(1, Math.sqrt(AREA * 1920 * 1080 / (w * h)))) + 'px';
+  };
   const listOf = (ol, parts) => ol.replaceChildren(...parts.map(p => { const li = document.createElement('li'), n = document.createElement('span'), [num, name] = p.tag.split(' · '); n.textContent = num; li.append(n, name); return li; }));
 
   /* title and close: the figure comes together from an explode of `from`, then the named pieces light */
@@ -131,7 +137,7 @@
     let fig = null, run = null;
     return {
       enter() {
-        if (!fig) { fit($(box), THING); fig = placeScene($(box), THING); }
+        if (!fig) { fit($(box), atRest(THING)); fig = placeScene($(box), THING, { rest: true }); }
         run && run.stop(); light(fig, []); done && done(false);
         explodeScene(fig, THING, from);
         run = tween(1.3, u => explodeScene(fig, THING, from * (1 - easeOut(u))), () => { light(fig, pieces); done && done(true); });
@@ -146,7 +152,8 @@
      Before the first press the card is about the whole thing, in the same form. ready(fig) runs once and returns where that card points */
   function partsHook({ box, list, card, lead, scene, parts, whole, ready, assemble }) {
     let fig = null, aim = null;
-    const root = $(lead).parentNode, within = el => { let x = 0, y = 0; for (let e = el; e && e !== root; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
+    // nothing here touches the slide before it is entered: a deck whose slide list leaves this slide out still starts
+    const within = el => { const root = $(lead).parentNode; let x = 0, y = 0; for (let e = el; e && e !== root; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
     const row = (tag, cls, text, unit) => { const el = document.createElement(tag); el.className = cls; el.textContent = text; if (unit) { const u = document.createElement('small'); u.textContent = unit; el.append(u); } return el; };
     const first = () => {
       const c = $(card), [value, unit] = whole.fig(), [cx, cy] = within(c), [tx, ty] = aim(within);

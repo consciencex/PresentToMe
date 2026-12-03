@@ -22,7 +22,6 @@ svg.ex-lead { position: absolute; left: 0; top: 0; width: 100%; height: 100%; ma
 /* ---------- title and close: the question above the one sentence, beside the figure.
    The figure keeps room above it for its layers to come down from, so it is moved up by part of that room ---------- */
 .ex-hero { align-self: stretch; justify-content: center }
-.ex-hero .ex-fig { margin-top: -110px }
 .ex-kicker { font: 500 22px/1 var(--f-mono); letter-spacing: .02em; color: var(--fg-3) }
 .ti-ask { font: 500 34px/1.25 var(--f-body); color: var(--fg-2); max-width: 900px }
 .title-cap.ti-cap { margin-top: 10px }

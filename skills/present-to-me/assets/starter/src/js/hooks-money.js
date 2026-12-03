@@ -66,7 +66,7 @@
     if (z) { set(z, 0); m.tw(.5, t => set(z, t), 1.9); }
   }
   H.options = pressHook({ build: draw, settle, play });
-  document.addEventListener('model', () => { if ($('#options').classList.contains('is-active')) { draw(); settle(H.options.k); } });
+  document.addEventListener('model', () => { if ($('#options')?.classList.contains('is-active')) { draw(); settle(H.options.k); } });
 })();
 
 /* ---------- money: every input writes INPUT and calls recompute(); every slide that shows money follows ---------- */

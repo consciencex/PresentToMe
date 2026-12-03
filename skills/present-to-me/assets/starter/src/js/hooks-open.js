@@ -41,7 +41,7 @@
   H.title = {
     enter() {
       const box = $('#titleFig');
-      if (!fig) fig = placeScene(box, SCN.hero);
+      if (!fig) fig = placeScene(box, SCN.hero, { rest: true });
       const solids = fig.querySelectorAll('[data-piece="panels"] .iso-solid');
       solids.forEach(s => s.removeAttribute('data-lit')); $('#titleCap').classList.remove('on');
       run && run.stop(); clearTimeout(timer);

@@ -296,11 +296,27 @@ function pressHook({ build, settle, play, leave }) {
   };
   return hook;
 }
-// place a generated anatomy scene (SCN.<name>) in a container; lit = paint its solids in the accent face colour
-function placeScene(box, scn, { lit = false, style = '' } = {}) {
+// place a generated anatomy scene (SCN.<name>) in a container; lit = paint its solids in the accent face colour,
+// rest = frame it round the assembled figure (see atRest), for a figure that is shown whole
+function placeScene(box, scn, { lit = false, style = '', rest = false } = {}) {
+  if (rest) scn = atRest(scn);
   const d = document.createElement('div'); d.className = 'iso'; d.dataset.theme = 'light'; if (style) d.setAttribute('style', style);
   d.innerHTML = scn.svg; if (lit) d.querySelectorAll('.iso-solid').forEach(s => s.setAttribute('data-lit', ''));
   box.appendChild(d); return d;
+}
+// A preset frames its figure round the whole explode, so the assembled figure sits small in its box: a rocket whose
+// sections lift apart fills under three quarters of its frame. atRest(scn) is the same scene framed round the assembled
+// figure, with its size and anchors to match. explodeScene works on it unchanged, and parts that lift rise out of the box
+const RESTS = new Map();
+function atRest(scn) {
+  if (RESTS.has(scn)) return RESTS.get(scn);
+  const probe = placeScene(document.body, scn, { style: `position:absolute;left:-9999px;top:0;width:${scn.data.W}px` });
+  const b = probe.querySelector('svg').getBBox(), pad = 4, x = b.x - pad, y = b.y - pad, w = b.width + 2 * pad, h = b.height + 2 * pad;
+  probe.remove();
+  const move = ([px, py]) => [px - x, py - y];
+  const rest = { svg: scn.svg.replace(/viewBox="[^"]*"/, `viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}"`),
+    data: { ...scn.data, W: w, H: h, ANCHORS: Object.fromEntries(Object.entries(scn.data.ANCHORS || {}).map(([k, p]) => [k, move(p)])) } };
+  RESTS.set(scn, rest); return rest;
 }
 // slide the pieces of a scene apart: u = 0 assembled, 1 fully exploded
 function explodeScene(el, scn, u) { el.querySelectorAll('[data-piece]').forEach(g => { const s = scn.data.shifts[g.dataset.piece]; if (s) g.setAttribute('transform', `translate(${s[0] * u} ${s[1] * u})`); }); }

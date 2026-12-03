@@ -32,7 +32,7 @@ export function build({ quiet = false, out = null, notes = true } = {}) {
   for (const ch of cfg.chapters) {
     ch.slides.forEach((id, k) => {
       const file = `slides/${id}.html`;
-      if (!has(file)) { errors.push(`missing ${file} (listed in deck.config.json)`); return; }
+      if (!has(file)) { errors.push(`missing ${file} (listed in deck.config.json). Make it: npm run new -- ${id} <template>`); return; }
       if (seen.has(id)) errors.push(`slide "${id}" is listed twice`);
       seen.add(id);
       let sec = read(file).replace(/<!--[\s\S]*?-->\s*(?=<section)/, "").trim();

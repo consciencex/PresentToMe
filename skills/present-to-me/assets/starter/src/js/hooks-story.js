@@ -94,7 +94,7 @@
   H.trial = pressHook({
     build(s) {
       const box = $('#trFig', s);
-      if (!box.firstChild) { const rows = placeScene(box, SCN.system).querySelectorAll('[data-piece="panels"] .iso-solid'); rows[Math.min(PROOF.testRow, rows.length - 1)].setAttribute('data-lit', ''); }
+      if (!box.firstChild) { const rows = placeScene(box, SCN.system, { rest: true }).querySelectorAll('[data-piece="panels"] .iso-solid'); rows[Math.min(PROOF.testRow, rows.length - 1)].setAttribute('data-lit', ''); }
       days = buildDays($('#trDays', s)); sum = buildSum(s);
     },
     settle(k) { days.set(k >= 1 ? 1 : 0); sum(k >= 2 ? 1 : 0); days.miss(k >= 3 ? 1 : 0); },

@@ -12,7 +12,8 @@ const SYSTEM_PARTS = [
   { piece: 'meter', name: 'Grid meter', car: 'the taxi meter', h: 'The grid stays on', line: 'Brings in what the roof cannot make, day and night.', tone: 'm2',
     fig: () => [Math.round((1 - INPUT.cover) * 100) + '%', 'from the grid'] },
 ];
-H.anatomy = pressHook(Kit.figure($('#anFig'), SCN.system, {
+// made only when the slide is in the deck: a Story Bible's slide list may leave it out
+if ($('#anFig')) H.anatomy = pressHook(Kit.figure($('#anFig'), SCN.system, {
   card: $('#anCard'), list: $('#anList'),
   parts: SYSTEM_PARTS.map((p, i) => ({ ...p, tag: `${i + 1} · ${p.car}` })),
 }));

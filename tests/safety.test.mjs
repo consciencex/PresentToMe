@@ -223,3 +223,35 @@ test("a deck started from an example records that example's one sentence", () =>
     assert.ok(sentence && sentence.length > 10, `${kind}: ${sentence}`);
   }
 });
+
+test("new-deck lays the deck out from the Story Bible's slide list, and keeps left-out slides as files only", () => {
+  const bible = path.join(tmp(), "story-bible.md");
+  fs.writeFileSync(bible, ["# DECK.md · {{TITLE}}", "", "## Slide list", "",
+    "| # | id | glass | chapter | title (the claim) | presses | the picture | carries |", "|---|---|---|---|---|---|---|---|",
+    "| 1 | film | bowl | Open | x | 0 | film | x |", "| 2 | title | bowl | Open | x | 0 | figure | x |",
+    "| 3 | why | bowl | 01 Why it matters | x | 2 | bars of evening use | x |", "| 4 | parts | stem | What it is | x | 4 | figure | x |",
+    "| 5 | close | base | Your house | x | 0 | figure | x |", "", "## Decisions", ""].join("\n"));
+  const d = path.join(tmp(), "deck");
+  const out = execFileSync(process.execPath, [NEW_DECK, d, "--kind", "explainer", "--bible", bible], { encoding: "utf8" });
+  const cfg = JSON.parse(fs.readFileSync(path.join(d, "deck.config.json"), "utf8"));
+  assert.deepEqual(cfg.chapters.map((c) => [c.title, c.num, c.slides]), [
+    ["Open", null, ["film", "title"]], ["Why it matters", "01", ["why"]], ["What it is", "02", ["parts"]], ["Your house", "03", ["close"]], ["Appendix", "A", ["qa", "sources"]]]);
+  assert.ok(fs.existsSync(path.join(d, "slides/place.html")), "a slide the list leaves out stays in slides/ to borrow from");
+  assert.match(out, /Left out of the deck.*place/);
+  assert.match(out, /npm run new -- why <template>/);
+  const r = build(d);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stdout + r.stderr, /missing slides\/why\.html.*npm run new -- why/);
+});
+
+test("a slide the slide list placed is made in its place, and listed once", () => {
+  const bible = path.join(tmp(), "story-bible.md");
+  fs.writeFileSync(bible, ["## Slide list", "", "| # | id | glass | chapter | title | presses | the picture | carries |", "|---|---|---|---|---|---|---|---|",
+    "| 1 | title | bowl | Open | x | 0 | x | x |", "| 2 | more | bowl | Why it matters | x | 0 | x | x |", "| 3 | why | stem | Why it matters | x | 0 | x | x |", ""].join("\n"));
+  const d = path.join(tmp(), "deck");
+  execFileSync(process.execPath, [NEW_DECK, d, "--kind", "blank", "--bible", bible], { stdio: "pipe" });
+  for (const id of ["why", "more"]) execFileSync(process.execPath, ["tools/new-slide.mjs", id, "cards"], { cwd: d, stdio: "pipe" });
+  const cfg = JSON.parse(fs.readFileSync(path.join(d, "deck.config.json"), "utf8"));
+  assert.deepEqual(cfg.chapters.map((c) => [c.title, c.slides]), [["Open", ["title"]], ["Why it matters", ["more", "why"]], ["Appendix", ["qa", "sources"]]]);
+  assert.equal(build(d).status, 0);
+});

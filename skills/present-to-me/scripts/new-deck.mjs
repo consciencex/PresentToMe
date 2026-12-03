@@ -189,6 +189,35 @@ if (bible) {
   fs.writeFileSync(mine, fs.readFileSync(bible, "utf8").replace("{{TITLE}}", readJson(cfgFile).title));
 }
 
+// The slide list in the Story Bible decides the deck: its chapters and its order. An example slide the list names is kept
+// as a working start. One it does not name stays in slides/ to borrow from, out of the deck. One it adds is made next
+let laid = null;
+if (bible) {
+  const text = fs.readFileSync(path.join(OUT, "DECK.md"), "utf8");
+  const table = (text.split(/^#{2,4} Slide list\s*$/m)[1] || "").split(/^#{1,4} /m)[0].split("\n").filter((l) => l.trim().startsWith("|")).map((l) => l.split("|").slice(1, -1).map((c) => c.trim()));
+  const head = (table[0] || []).map((c) => c.toLowerCase()), col = (name) => head.indexOf(name);
+  const rows = col("id") < 0 ? [] : table.slice(2).map((r) => ({ id: r[col("id")].replace(/`/g, ""), chapter: (r[col("chapter")] || "").replace(/^\d+\s+/, ""), picture: r[col("the picture")] || "" }))
+    .filter((r) => /^[a-z][a-z0-9-]*$/i.test(r.id));
+  if (rows.length) {
+    const cfg = readJson(cfgFile), before = cfg.chapters.flatMap((c) => c.slides), chapters = [];
+    const isAppendix = (name) => /appendix|ภาคผนวก/i.test(name);
+    for (const r of rows) {
+      let ch = chapters.find((c) => c.title === r.chapter);
+      if (!ch) chapters.push(ch = { title: r.chapter || "Slides", num: null, slides: [] });
+      if (!ch.slides.includes(r.id)) ch.slides.push(r.id);
+    }
+    let n = 0, appendix = chapters.find((c) => isAppendix(c.title));
+    chapters.forEach((c, i) => { c.num = isAppendix(c.title) ? "A" : i === 0 && /^(open|เปิด)/i.test(c.title) ? null : String(++n).padStart(2, "0"); });
+    if (!appendix) chapters.push(appendix = { title: "Appendix", num: "A", slides: ["qa", "sources"] });
+    else if (!appendix.slides.includes("sources")) appendix.slides.push("sources");
+    chapters.push(...chapters.splice(chapters.indexOf(appendix), 1));
+    cfg.chapters = chapters;
+    fs.writeFileSync(cfgFile, JSON.stringify(cfg, null, 2) + "\n");
+    const now = chapters.flatMap((c) => c.slides), made = (id) => fs.existsSync(path.join(OUT, "slides", id + ".html"));
+    laid = { count: rows.length, chapters: chapters.length, kept: now.filter((id) => before.includes(id)), out: before.filter((id) => !now.includes(id)), todo: rows.filter((r) => !made(r.id)) };
+  }
+}
+
 // The titles and the one sentence the deck starts with. The check reports a slide that still carries such a title, and a DECK.md
 // that still holds that sentence: an example that was never retold.
 if (kind !== "blank") {
@@ -201,7 +230,7 @@ if (kind !== "blank") {
 }
 
 console.log(`${kind[0].toUpperCase() + kind.slice(1)} deck written to ${OUT}
-${kind === "blank" ? "" : `\nIt is a working example. Its structure, figures and motion are yours to keep. Its story, titles, numbers and notes are not:\nreplace every one. \`npm run check\` fails while a slide still carries the example's title.\n`}
+${kind === "blank" ? "" : `\nIt is a working example. Its figures, kit wiring and motion are yours to keep. Its order of slides, story, titles, numbers and\nnotes are not: the slide list in your Story Bible decides the order. \`npm run check\` fails while a slide still carries the\nexample's title, or the deck's order differs from that list.\n`}
 Next:
   cd ${path.relative(process.cwd(), OUT) || "."}
   npm install && npx playwright install chromium     (ask the user first: this downloads a browser)
@@ -209,4 +238,6 @@ Next:
   npm run new -- <id> cards|drawing|split|versus|film|checklist
   npm run build && npm run check
 
-${bible ? `DECK.md is your Story Bible.${kind === "blank" ? "" : " DECK.example.md is the example's: read how it is carried into the slides, then delete it."}` : "Fill in DECK.md first: the Story Bible, from the interview in references/grill-with-me.md."}`);
+${laid ? `Laid out from the slide list in your Story Bible: ${laid.count} slides in ${laid.chapters} chapters.
+${laid.kept.length ? `  Kept from the example, to retell: ${laid.kept.join(", ")}\n` : ""}${laid.out.length ? `  Left out of the deck, still in slides/ to borrow from: ${laid.out.join(", ")}\n` : ""}${laid.todo.length ? `  Not made yet. The build fails until each one is:\n${laid.todo.map((r) => `    npm run new -- ${r.id} <template>${r.picture ? `      (${r.picture.slice(0, 70)})` : ""}`).join("\n")}\n` : ""}
+` : ""}${bible ? `DECK.md is your Story Bible.${kind === "blank" ? "" : " DECK.example.md is the example's: read how it is carried into the slides, then delete it."}` : "Fill in DECK.md first: the Story Bible, from the interview in references/grill-with-me.md."}`);

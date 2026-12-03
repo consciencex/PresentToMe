@@ -96,16 +96,8 @@
   $$('[data-n]').forEach(e => { const n = COUNT[e.dataset.n], w = WORDS[n] ?? String(n); e.textContent = e.hasAttribute('data-cap') ? w[0].toUpperCase() + w.slice(1) : w; });
 
   /* ---------- the two figures ---------- */
-  // A preset sizes its figure to hold the whole explode, so the assembled figure sits small in a tall box.
-  // This is the same scene with its box drawn round the assembled figure. Lifted parts rise out of the box.
-  function atRest(scn) {
-    const probe = placeScene(document.body, scn, { style: `position:absolute;left:-9999px;top:0;width:${scn.data.W}px` });
-    const b = probe.querySelector('svg').getBBox(), pad = 4, x = b.x - pad, y = b.y - pad, w = b.width + 2 * pad, h = b.height + 2 * pad;
-    probe.remove();
-    const move = ([px, py]) => [px - x, py - y];
-    return { svg: scn.svg.replace(/viewBox="[^"]*"/, `viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}"`), data: { ...scn.data, W: w, H: h, ANCHORS: Object.fromEntries(Object.entries(scn.data.ANCHORS).map(([k, p]) => [k, move(p)])) } };
-  }
-  const rest = t => t.rest || (t.rest = atRest(SCN[t.scene]));
+  // each figure framed round its assembled shape (engine.js atRest): parts that lift rise out of the box
+  const rest = t => atRest(SCN[t.scene]);
   const dress = (box, t) => { box.dataset.tone = t.tone; box.style.setProperty('--size', t.size); box.setAttribute('role', 'img'); box.setAttribute('aria-label', t.name); };
   // every <div class="vs-fig" data-fig="a"> in a slide gets its figure, once
   const placed = new WeakMap();

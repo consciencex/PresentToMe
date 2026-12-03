@@ -77,7 +77,7 @@ Three things go wrong most often.
 
 1. **A piece name that the scene does not have.** The part then lights nothing, and the browser console names the pieces the scene has. Take the names from the table above.
 2. **Only two sides are drawn.** The camera sees the +x and +y faces, so a laptop shows the ports of one side (`side: "left"` or `"right"`), a tower opens on +x, and a rack shows its fronts on +x. Turning the camera with `AZ` does not move detail to another face.
-3. **The frame holds the full explode.** The assembled figure therefore sits low in its frame, with empty room above. A larger `gap` makes the assembled figure smaller on the slide. Change `gap` before you change `W` or `H`.
+3. **The frame holds the full explode.** The assembled figure therefore sits low in its frame, with empty room above. A larger `gap` makes the assembled figure smaller on the slide. Change `gap` before you change `W` or `H`. Where the figure is shown whole (a title, a close, a slide where it only lights), place it with `{ rest: true }`: the frame is drawn round the assembled figure, and a rocket fills its box instead of three quarters of it. Parts that lift then rise out of the box, so leave room above it.
 
 ## From scene file to slide
 
@@ -161,7 +161,7 @@ These come from scenes that failed first.
   let fig = null, run = null;
   H.title = {
     enter() {
-      if (!fig) fig = placeScene($('#titleFig'), SCN.hero);                 // once
+      if (!fig) fig = placeScene($('#titleFig'), SCN.hero, { rest: true }); // once, framed round the assembled figure
       const solids = fig.querySelectorAll('[data-piece="panels"] .iso-solid');
       solids.forEach(e => e.removeAttribute('data-lit'));
       explodeScene(fig, SCN.hero, 1);                                        // every piece at the end of its move
@@ -173,7 +173,8 @@ These come from scenes that failed first.
 })();
 ```
 
-- `placeScene(box, scn, { lit })` adds the figure to an element and returns its wrapper. Size the wrapper's SVG with CSS (`width: 100%; height: auto`).
+- `placeScene(box, scn, { lit, rest })` adds the figure to an element and returns its wrapper. Size the wrapper's SVG with CSS (`width: 100%; height: auto`). `rest: true` frames it round the assembled figure.
+- `atRest(scn)` is that scene with its frame, size and anchors moved to the assembled figure. Pass it where a scene is sized or pointed at, as in `Kit.figure(box, atRest(SCN.x), …)`.
 - `explodeScene(el, scn, u)` moves every piece by `u` times its move.
 - To move one piece, set `transform="translate(sx·u sy·u)"` on its groups, with `[sx, sy] = scn.data.shifts[piece]`.
 - `data-lit` on an `.iso-solid` paints it in the accent colour. Light only the part the slide is about.

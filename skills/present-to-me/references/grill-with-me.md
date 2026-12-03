@@ -40,7 +40,7 @@ If the user has no documents, say that the facts will have to be found (step "Fi
 
 ## 2. How to ask
 
-- **One question at a time.** A list of ten questions gets ten thin answers. One question gets a real one.
+- **One question in each message.** A list of ten questions gets ten thin answers. One question gets a real one. This holds for follow-ups too, which is where it slips: an answer opens three gaps, and the reply asks about all three. Ask the gap that changes the talk most. Write the other two in the bible as `ASSUMED:` with your guess, and say so in one line ("I have assumed the budget is set, and the date is fixed. Tell me if not."). The user corrects an assumption in a word, and the interview keeps its pace. The same goes for the line after your guess: "If not, how many vans?" restates the question. "If not, how many vans, and what happens the next day?" is two, and the second waits for its own round.
 - **Offer your best guess with every question.** "I think the room is the finance committee, and what they fear is a cost that keeps growing. Is that right?" The user says yes or fixes one word. A bare question makes them do all the work.
 - **Offer choices where the answers are few.** If your environment has a tool for multiple-choice questions, use it, with your recommendation first. Use plain text for open questions.
 - **Play each round back.** After a round, write "what I heard" in three lines and ask "right?". Then save it to `story-bible.md`. If the session ends, the next one continues from the file.
@@ -247,13 +247,13 @@ Cut list        true things that are not on the line
 
 ## 8. Then grill the slide list
 
-After you write the slide list, challenge every row before building:
+Write the slide list from the glass and the acts, before you open an example deck. An example has an order that served its own story, and a list copied from it tells that story again with new nouns. The ids you choose decide the deck: `new-deck.mjs --bible` keeps the example slides the list names, leaves the others out, and lists the new ones to make. Then challenge every row before building:
 
 - What does the audience know after this slide that they did not know before it? If the answer is "nothing new", cut it.
 - Which part of the glass is it in, and does it narrow, deepen or open as that part should?
 - Can the point be a picture? What is the picture?
 - Is the title a claim, and would the audience agree with it by the end of the slide?
-- Where is the analogy in this act? Where is the honest line?
+- Where is the analogy in this act, on the slide and not only in the notes? Where is the honest line?
 - What carries the audience from this slide into the next: a question, an object, a number?
 - Does every number have a source line?
 - Which slide would they miss least? Cut that one too.

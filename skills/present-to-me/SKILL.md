@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs Node.js 20 or later and a shell. Playwright (Chromium) is needed for the automated check and screenshots.
 metadata:
   author: Suppanimit Meemungkit (Wai)
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # PresentToMe
@@ -30,7 +30,7 @@ None of the seven can be drawn from a topic. They come from the user and their d
 
 ## How a deck gets made here
 
-After the interview, you do not compose a deck from these pages. You start from a finished deck of the right kind, where the method and the design kit are already working: an opening film, a running analogy, a slide of the team's own proof, figures that travel. You retell it for the user's story. Each of those decks has its own analogy and its own proof, and they are examples: the user's story needs its own. The check then reads the Story Bible, measures the result, and fails a deck that lost either on the way.
+After the interview, you do not compose a deck from these pages. You start from a finished deck of the right kind, where the method and the design kit are already working: an opening film, a running analogy, a slide of the team's own proof, figures that travel. You retell it for the user's story. Each of those decks has its own analogy, its own proof and its own order of slides, and they are examples: the user's story needs its own. The slide list in the Story Bible decides which example slides stay, which go and which are new, and `new-deck.mjs --bible` lays the deck out from it. The check then reads the Story Bible, measures the result, and fails a deck that lost the story on the way.
 
 | The request sounds like | Kind | You start with |
 |---|---|---|
@@ -62,7 +62,8 @@ A deck made with this skill is finished when all of these hold. `npm run check` 
 
 | Check key | The rule |
 |---|---|
-| `story` | The Story Bible in `DECK.md` is filled in from the grill: the room, the point, the glass, the acts, the analogy, the proof, the honest list, the thread. No line says TODO. Lines you had to guess say `ASSUMED:`. This rule cannot be switched off |
+| `story` | The Story Bible in `DECK.md` is filled in from the grill: the room, the point, the glass, the acts, the analogy and its fixed words, the proof, the honest list, the thread. No line says TODO. Lines you had to guess say `ASSUMED:`. Its slide list is the deck's order, slide for slide. This rule cannot be switched off |
+| `analogy` | The analogy is shown, not only said: one of its fixed words is on a slide (a tag, a card title, a label, a scene of a film) in every act after the first |
 | `film` | A deck of eight slides or more opens with a short film or has one between its acts |
 | `pictures` | Every slide has a picture made for it: a chart, a diagram or a 3D figure. Text in boxes is a page of a document. Only the ask or a checklist may be plain (`data-plain`), one slide in four at most |
 | `photos` | A photograph is evidence, on two slides at most. It never replaces the drawing |
@@ -71,7 +72,7 @@ A deck made with this skill is finished when all of these hold. `npm run check` 
 | `morph` | At least two elements travel between neighbouring slides: the object that enters a larger scene, the number that becomes a line of the next slide |
 | `motion` | Every press animates what it adds. Nothing appears with only a fade when it could draw, grow or lift |
 | `style` | The house style is kept: light slides, raised cards, the three meaning colours, the type scale. A brand changes the tokens, the logo and the typeface |
-| by eye | The bowl narrows, the stem is one chain, and the base lets the audience reach another answer. The analogy returns in every act. Every act has one honest line. One slide shows something the team tried. The titles alone make the argument. Every screenshot has been looked at |
+| by eye | The bowl narrows, the stem is one chain, and the base lets the audience reach another answer. The analogy explains, and is not a sticker. Every act has one honest line. One slide shows something the team tried. The titles alone make the argument. Every screenshot has been looked at |
 
 A rule the deck has a real reason to miss is switched off in `deck.config.json` with the reason: `"kit": { "allow": { "figure": "The subject is a pricing policy. Nothing in it is physical." } }`. Tell the user about every allowance when you hand over. Never use one to get a failing deck through.
 
@@ -79,12 +80,12 @@ A rule the deck has a real reason to miss is switched off in `deck.config.json` 
 
 Each step ends with something the user can see and correct.
 
-1. **Grill with me.** Read [references/grill-with-me.md](references/grill-with-me.md) and follow it. Ask for the user's documents first and read them. Then interview the user: twelve short rounds, about forty questions, one at a time, each with your best guess. Tell them at the start that it takes twenty to forty minutes and that everything good in the deck comes from it. The output is the Story Bible, written to `story-bible.md` as you go, which the user approves. Do not design or build before that. A short request is not permission to skip the interview. Only two things shorten it: the user says so, or the user cannot be reached. In the second case, answer every round yourself, mark each line `ASSUMED:`, build, and open your reply with the five assumptions that matter most, as questions.
+1. **Grill with me.** Read [references/grill-with-me.md](references/grill-with-me.md) and follow it. Ask for the user's documents first and read them. Then interview the user: twelve short rounds, about forty questions, one at a time, each with your best guess. Tell them at the start that it takes twenty to forty minutes and that everything good in the deck comes from it. The output is the Story Bible, written to `story-bible.md` as you go, which the user approves. It ends with the slide list, drawn from the glass and the acts, not from an example deck. Do not design or build before that. A short request is not permission to skip the interview. Only two things shorten it: the user says so, or the user cannot be reached. In the second case, answer every round yourself, mark each line `ASSUMED:`, build, and open your reply with the five assumptions that matter most, as questions.
 2. **Name the kind** from the table above.
 3. **Find the facts.** A topic with no material needs research before a storyboard. Look up the numbers you need, record each in `src/js/sources.js` with the date you read it, and never write a number from memory as fact. If you cannot look things up, say so and mark the numbers unverified.
-4. **Start the deck.** Run `node <this skill>/scripts/new-deck.mjs <new folder> --kind <kind> --bible story-bible.md --title "…" --brand "…"`. The bible becomes the deck's `DECK.md`, and the example's own bible is kept as `DECK.example.md` so you can see how a bible is carried into slides. Add `--lang th` for Thai slides: it brings a Thai typeface and the type rules Thai needs. Before the first `npm install`, `npx playwright install chromium` or `npm run fonts`, ask the user once: say what will be downloaded and roughly how large (the browser is a few hundred megabytes). If they decline, the build still works: it has no dependencies.
+4. **Start the deck.** Run `node <this skill>/scripts/new-deck.mjs <new folder> --kind <kind> --bible story-bible.md --title "…" --brand "…"`. The bible becomes the deck's `DECK.md`, and the example's own bible is kept as `DECK.example.md` so you can see how a bible is carried into slides. The deck is laid out from the bible's slide list: the example slides it names are kept to retell, the others stay in `slides/` out of the deck, and the script prints each new slide still to make. Add `--lang th` for Thai slides: it brings a Thai typeface and the type rules Thai needs. Before the first `npm install`, `npx playwright install chromium` or `npm run fonts`, ask the user once: say what will be downloaded and roughly how large (the browser is a few hundred megabytes). If they decline, the build still works: it has no dependencies.
 5. **Look at what you were given.** Run `npm run shots` and read the images, then read `src/js/hooks.js`. This is the level of finish the user expects, and you now know which slide does what.
-6. **Write the slide list against it.** For each slide of the example, decide: retell it, cut it, or add a slide beside it. Write the list in `DECK.md`: id, part of the glass, chapter, title as a claim, what the picture is, and which move it carries (the analogy, the honest line, the team's own proof, an object that travels). Read [references/story.md](references/story.md) for the method and [references/slide-patterns.md](references/slide-patterns.md) for more patterns. Check the list against the seven moves, show it, and get a yes before building.
+6. **Settle the slide list.** The list came from the story. Now hold it against the example: for each job a slide does, borrow the example slide that already does it, retell it, or make a new one with `npm run new -- <id> <template>`. The example's order is not a reason to keep a slide. Each row of the list in `DECK.md` has the id, part of the glass, chapter, title as a claim, what the picture is, and which move it carries (the analogy, the honest line, the team's own proof, an object that travels). When the list changes, change `deck.config.json` to match: the check holds the deck to the list. Read [references/story.md](references/story.md) for the method and [references/slide-patterns.md](references/slide-patterns.md) for more patterns. Check the list against the seven moves, show it, and get a yes before building.
 7. **Retell one slide at a time.** Keep each slide's layout, hook and motion. Change what it says:
    - the text and the notes in `slides/<id>.html`, in the Story Bible's own words for the analogy;
    - the scenes of each film;

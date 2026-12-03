@@ -12,10 +12,11 @@ if (fs.existsSync(to)) { console.error(`slides/${id}.html already exists`); proc
 fs.writeFileSync(to, fs.readFileSync(from, "utf8").replace(/<!--[\s\S]*?-->\s*/, "").replace(/id="new-slide"/, `id="${id}"`));
 const cfgFile = path.join(ROOT, "deck.config.json"), cfg = JSON.parse(fs.readFileSync(cfgFile, "utf8"));
 const body = cfg.chapters.filter((c) => c.num !== "A");
-const ch = chapter ? cfg.chapters.find((c) => c.title === chapter) : body[body.length - 1];
-if (!ch) { console.error(`no chapter titled "${chapter}"`); process.exit(1); }
-ch.slides.push(id);
-fs.writeFileSync(cfgFile, JSON.stringify(cfg, null, 2) + "\n");
+// a slide the Story Bible's slide list already placed (new-deck.mjs --bible) keeps its place
+const placed = cfg.chapters.find((c) => c.slides.includes(id));
+const ch = placed || (chapter ? cfg.chapters.find((c) => c.title === chapter) : body[body.length - 1]);
+if (!ch) { fs.unlinkSync(to); console.error(`no chapter titled "${chapter}"`); process.exit(1); }
+if (!placed) { ch.slides.push(id); fs.writeFileSync(cfgFile, JSON.stringify(cfg, null, 2) + "\n"); }
 // a template whose drawing is written in the markup works as it is; the others need a hook
 const next = /data-kit=/.test(fs.readFileSync(to, "utf8"))
   ? "It works as it stands: change its words and the data in the slide file."

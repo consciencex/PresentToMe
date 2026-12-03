@@ -70,6 +70,7 @@ Two other worlds were tried and dropped. A savings jar (payday at noon, spending
 
 - Where it breaks: on the weather and in a power cut, the last two rows of the table. The first is said aloud once, where the cloud limit is shown.
 - The line to repeat: Noon fills the tank. The evening opens the tap.
+- The words stay fixed: "the tank", "the rain", "the tap", "the valve", "the pipe", "runs dry". No slide uses another word for any of them, and no second comparison is added.
 
 The five tests in `references/analogy.md`, as run in the grill. The stranger test passed. A neighbour who heard it in two sentences could say what the cabinet does and when it runs dry. The trade-off test passed. The tank's size and the pipe's width are the same two limits the numbers show. The push test passed only with the two rows marked as not mapping, because a rain tank gives the wrong answer about a cloudy day. The length test passed, with a row for every act. The room test passed, because it is their own roof.
 
